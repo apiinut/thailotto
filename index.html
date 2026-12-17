@@ -1,0 +1,2410 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>ตัดเลขดับ หวยรัฐบาลไทย (สูตร 2 เด้ง v1.0 • ฐาน 5 ปี 121 งวด)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-soft: #162032;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 14px 12px 56px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+    }
+    .container { max-width: 560px; margin: 0 auto; }
+    .container.wide { max-width: 1140px; }
+
+    .top-nav {
+      max-width: 560px;
+      margin: 0 auto 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 12px;
+    }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      font-family: inherit;
+    }
+    .nav-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35);
+    }
+    .nav-btn:not(.active):hover { background: #1e293b; color: #e2e8f0; }
+
+    .preset-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .preset-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .preset-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 7px 6px;
+      border-radius: 9px;
+      border: 1px solid #334155;
+      background: #162032;
+      color: #94a3b8;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .preset-btn.has-data {
+      border-color: rgba(59, 130, 246, 0.45);
+      background: rgba(59, 130, 246, 0.12);
+      color: #e2e8f0;
+    }
+    .preset-btn.selected {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.5);
+    }
+    .preset-btn.active-preset {
+      border-color: rgba(52, 211, 153, 0.65);
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+    }
+    .preset-btn small { font-size: 0.65rem; font-weight: 600; opacity: 0.85; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .preset-preview {
+      margin-top: 9px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #131c2e;
+      border: 1px solid #334155;
+      font-size: 0.75rem;
+      color: #cbd5e1;
+    }
+    .preset-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px 10px;
+      margin: 8px 0 10px;
+    }
+    .preset-preview-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 7px;
+      padding: 4px 7px;
+      font-size: 0.71rem;
+    }
+
+    .page-section { display: none; }
+    .page-section.active { display: block; }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .title { font-size: 1.08rem; font-weight: 700; margin: 0; color: #fff; }
+    .subtitle { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .badge-save {
+      font-size: 0.72rem;
+      background: var(--green-bg);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tag {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .tag-blue { background: rgba(59, 130, 246, 0.18); color: #60a5fa; }
+    .tag-amber { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .tag-green { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .tag-gray { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+    .date-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+    .date-bar label { font-size: 0.78rem; color: #cbd5e1; font-weight: 600; white-space: nowrap; }
+    input[type="date"], select.draw-select {
+      flex: 1;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #fff;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      font-family: inherit;
+      color-scheme: dark;
+    }
+    input[type="date"]:focus, select.draw-select:focus { outline: none; border-color: var(--primary); }
+    .date-nav { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      font-family: inherit;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); }
+    .btn-primary.full { width: 100%; }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+    .btn-green { background: var(--green); color: #052e16; font-weight: 700; }
+    .btn-green.full { width: 100%; }
+    .btn-amber { background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.45); color: #fbbf24; }
+    .btn-ghost {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+    }
+    .btn-ghost.active-tab {
+      border-color: rgba(52, 211, 153, 0.7);
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+    }
+    .btn-danger {
+      background: var(--red-bg);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+    }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .status-bar {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+      background: var(--card-soft);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(51, 65, 85, 0.6);
+    }
+    .backtest-box {
+      margin-bottom: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .backtest-box.hit2 { background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(52, 211, 153, 0.55); color: #6ee7b7; }
+    .backtest-box.hit1 { background: rgba(59, 130, 246, 0.18); border: 1px solid rgba(96, 165, 250, 0.5); color: #93c5fd; }
+    .backtest-box.miss { background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(248, 113, 113, 0.45); color: #fca5a5; }
+    .draw-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.55);
+    }
+    .draw-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .draw-info { display: flex; flex-direction: column; }
+    .draw-name { font-size: 0.88rem; font-weight: 600; color: #f1f5f9; }
+    .draw-sub { font-size: 0.72rem; color: var(--muted); }
+    .draw-inputs { display: flex; align-items: center; gap: 6px; }
+    input[type="text"], input[type="number"], select, textarea {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: #fff;
+      border-radius: 8px;
+      font-family: inherit;
+    }
+    .num-box { width: 52px; height: 36px; text-align: center; font-size: 0.96rem; font-weight: 700; letter-spacing: 1px; }
+    .num-box.wide6 { width: 84px; }
+    .num-box:focus, textarea:focus, input:focus, select:focus { outline: none; border-color: var(--primary); }
+    .mode-pill {
+      font-size: 0.72rem;
+      padding: 5px 8px;
+      min-width: 96px;
+      text-align: center;
+      flex-shrink: 0;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: #93c5fd;
+      cursor: pointer;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+    .mode-pill.off { color: #64748b; border-color: #1e293b; text-decoration: line-through; }
+    .mode-pill.both { color: #fbbf24; border-color: rgba(245, 158, 11, 0.45); }
+    textarea { width: 100%; min-height: 62px; padding: 10px; font-size: 0.92rem; resize: vertical; }
+    .struct-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 0.81rem;
+      margin-top: 7px;
+    }
+    .struct-label { display: flex; flex-direction: column; }
+    .struct-sub { font-size: 0.7rem; color: var(--muted); }
+    .mix-meter { display: flex; gap: 6px; margin-bottom: 8px; font-size: 0.74rem; }
+    .mix-pill {
+      flex: 1;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .mix-pill strong { color: #f8fafc; font-size: 0.84rem; }
+    .mix-pill.highlight { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.08); }
+    .mix-pill.highlight strong { color: #34d399; }
+    .dist-bar { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-bottom: 10px; }
+    .dist-cell {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 2px;
+      text-align: center;
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+    .dist-cell strong { display: block; color: #34d399; font-size: 0.8rem; }
+    .board-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin: 10px 0 8px; flex-wrap: wrap; }
+    .view-tabs { display: flex; gap: 5px; }
+    .tick-status {
+      font-size: 0.76rem;
+      color: #fbbf24;
+      font-weight: 700;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 4px 9px;
+      border-radius: 8px;
+    }
+    .bet-board-wrap {
+      background: #0b1220;
+      border: 1px solid #2a3950;
+      border-radius: 12px;
+      padding: 10px 8px;
+      margin-bottom: 12px;
+    }
+    .bet-row-6, .bet-row-last4 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 6px; }
+    .bet-row-last4 { margin-bottom: 0; }
+    .bet-cell {
+      height: 38px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.98rem;
+      font-weight: 700;
+      user-select: none;
+      position: relative;
+      transition: transform 0.08s, background 0.15s;
+    }
+    .bet-cell.active {
+      background: linear-gradient(180deg, #16302b 0%, #0f2420 100%);
+      border: 1.5px solid #d4af37;
+      color: #fef08a;
+      cursor: pointer;
+    }
+    .bet-cell.active.ticked { background: #10b981; border-color: #6ee7b7; color: #052e16; }
+    .bet-cell.active.ticked::after { content: '✓'; position: absolute; top: 1px; right: 3px; font-size: 0.62rem; font-weight: 900; }
+    .bet-cell.cut { background: #0f172a; border: 1px solid #1e293b; color: #334155; font-weight: 500; }
+    .bet-cell.winner {
+      background: linear-gradient(180deg, #78350f 0%, #92400e 100%) !important;
+      border: 2px solid #fbbf24 !important;
+      color: #fff !important;
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.45);
+    }
+    .grid-40 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin: 10px 0 12px; }
+    .num-card {
+      background: #0f172a;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #ecfdf5;
+      border-radius: 9px;
+      padding: 9px 0;
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .num-card.mixed { border-color: rgba(52, 211, 153, 0.75); background: linear-gradient(180deg, #0f172a 0%, #0d2622 100%); }
+    .num-card.ticked { background: #10b981; color: #052e16; border-color: #6ee7b7; }
+    .num-card.winner { border-color: #fbbf24; background: linear-gradient(180deg, #451a03 0%, #78350f 100%); color: #fef3c7; }
+    details.cut-details { background: #0b1220; border: 1px solid #263449; border-radius: 12px; padding: 12px; margin-top: 6px; }
+    details.cut-details summary { cursor: pointer; font-weight: 700; font-size: 0.88rem; color: #f8fafc; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    details.cut-details summary::-webkit-details-marker { display: none; }
+    details.cut-details summary::after { content: '▼'; font-size: 0.75rem; color: #cbd5e1; }
+    details.cut-details[open] summary::after { transform: rotate(180deg); }
+    .tier-stack { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .tier-card { background: #131c2e; border: 1px solid #253349; border-radius: 10px; padding: 10px 12px; }
+    .tier-card.filler { border-color: rgba(168, 85, 247, 0.45); background: #17132b; }
+    .tier-card.balance { border-color: rgba(59, 130, 246, 0.55); background: #111c33; }
+    .tier-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; }
+    .tier-title { font-size: 0.83rem; font-weight: 700; color: #f1f5f9; }
+    .tier-card.filler .tier-title { color: #d8b4fe; }
+    .tier-card.balance .tier-title { color: #60a5fa; }
+    .tier-count { font-size: 0.83rem; font-weight: 700; color: #f87171; white-space: nowrap; }
+    .tier-card.filler .tier-count { color: #c084fc; }
+    .tier-card.balance .tier-count { color: #60a5fa; }
+    .tier-nums { font-size: 0.84rem; font-family: ui-monospace, Menlo, Consolas, monospace; color: #fca5a5; line-height: 1.5; word-break: break-word; }
+    .tier-card.filler .tier-nums { color: #e9d5ff; }
+    .tier-card.balance .tier-nums { color: #93c5fd; }
+    .tier-empty { font-size: 0.8rem; color: #64748b; }
+
+    /* Backtest styles */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+    .form-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 95px; }
+    .field label { font-size: 0.76rem; color: #cbd5e1; font-weight: 600; }
+    .field input, .field select, .field textarea { padding: 7px 9px; font-size: 0.86rem; }
+    .mini-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .mini-item { display: flex; flex-direction: column; gap: 3px; }
+    .mini-item span { font-size: 0.72rem; color: var(--muted); }
+    .mini-inputs { display: flex; gap: 6px; }
+    .mini-inputs input { width: 100%; text-align: center; padding: 6px 4px; font-weight: 700; }
+    .sub-rounds-box { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+    .sub-rounds-title { font-size: 0.76rem; color: #93c5fd; font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .chk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 560px) { .chk-grid { grid-template-columns: 1fr; } }
+    .chk-item { display: flex; align-items: center; justify-content: space-between; background: #0f172a; border: 1px solid var(--border); padding: 8px 10px; border-radius: 9px; font-size: 0.81rem; gap: 6px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; }
+    @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 520px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .kpi-label { font-size: 0.74rem; color: var(--muted); }
+    .kpi-val { font-size: 1.12rem; font-weight: 700; margin-top: 2px; color: #fff; }
+    .kpi-val.pos { color: #34d399; }
+    .kpi-val.neg { color: #f87171; }
+    .kpi-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    .table-wrap {
+      max-height: 520px;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table { width: 100%; min-width: 860px; border-collapse: collapse; font-size: 0.81rem; }
+    th, td { padding: 8px 9px; border-bottom: 1px solid rgba(51, 65, 85, 0.65); text-align: left; }
+    th { background: #0f172a; color: #cbd5e1; font-weight: 700; position: sticky; top: 0; z-index: 2; white-space: nowrap; }
+    td:nth-child(1), td:nth-child(2), td:nth-child(6), td:nth-child(7), td:nth-child(8) { white-space: nowrap; }
+    td:nth-child(5) { min-width: 240px; line-height: 1.55; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+    .pill-2 { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .pill-1 { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+    .pill-0 { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+
+    .bt-scope-pills { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+    .bt-scope-pill { background:#0f172a; color:#cbd5e1; border:1px solid var(--border); border-radius:999px; padding:4px 10px; font-size:0.74rem; font-weight:700; cursor:pointer; font-family:inherit; transition:all .15s; }
+    .bt-scope-pill:hover { border-color:#60a5fa; color:#f8fafc; }
+    .bt-scope-pill.active { background:#1d4ed8; color:#fff; border-color:#60a5fa; }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.75);
+      display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; max-width: 380px; width: 100%; box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    }
+    .modal-title { font-size: 1rem; font-weight: 700; margin: 0 0 8px; color: #fff; }
+    .modal-msg { font-size: 0.86rem; color: #cbd5e1; margin-bottom: 14px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: #10b981; color: #052e16; font-weight: 700; padding: 9px 18px;
+      border-radius: 999px; font-size: 0.85rem; box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+      opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 110;
+    }
+    .toast.show { opacity: 1; }
+    @media (max-width: 640px) {
+      body { padding-bottom: 24px; }
+      .card { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <button type="button" class="nav-btn active" id="navCalc" onclick="switchPage('calc')">🎯 หน้าแทงจริง (หวยไทย)</button>
+  <button type="button" class="nav-btn" id="navBacktest" onclick="switchPage('backtest')">📊 Backtest &amp; สถิติ (5 ปี)</button>
+</nav>
+
+<div class="container" id="mainContainer">
+  <!-- PAGE 1: LIVE CALCULATOR -->
+  <section class="page-section active" id="pageCalc">
+    <div class="header">
+      <div>
+        <h1 class="title">ตัดเลขดับ หวยรัฐบาลไทย (v1.0 • ฐาน 5 ปี 121 งวด)</h1>
+        <div class="subtitle" id="todayLabel">กำลังโหลดฐานข้อมูล...</div>
+      </div>
+      <span class="badge-save" id="saveBadge">💾 บันทึกอัตโนมัติ</span>
+    </div>
+
+    <div class="card">
+      <div class="date-bar">
+        <label for="targetDrawSelect">📅 งวดที่จะแทง:</label>
+        <select id="targetDrawSelect" class="draw-select" onchange="onTargetDrawSelectChange()"></select>
+      </div>
+      <div class="date-nav">
+        <button type="button" class="btn btn-ghost" style="flex:1" onclick="shiftTargetDraw(-1)">◀ งวดก่อนหน้า</button>
+        <button type="button" class="btn btn-ghost" style="flex:1" onclick="selectNextDraw()">🎯 งวดถัดไป (แทงจริง)</button>
+        <button type="button" class="btn btn-ghost" style="flex:1" onclick="selectLatestDraw()">งวดล่าสุดที่ออก</button>
+        <button type="button" class="btn btn-ghost" style="flex:1" onclick="shiftTargetDraw(1)">งวดถัดไป ▶</button>
+      </div>
+
+      <button type="button" class="btn btn-primary full" id="btnFetchGlo" onclick="fetchLatestFromGLO()">
+        🔄 ดึงผลล่าสุดจาก GLO API (สำนักงานสลากฯ)
+      </button>
+      <div class="row-actions">
+        <button type="button" class="btn btn-ghost" style="flex:1" onclick="loadFromEmbeddedDraw(activeDrawISO, true)">โหลดจากฐาน 121 งวด</button>
+        <button type="button" class="btn btn-danger" onclick="clearCurrentDrawInputs()">ล้างช่องงวดนี้</button>
+      </div>
+      <div class="status-bar" id="fetchStatus">พร้อมใช้งาน • ฐานข้อมูลหวยไทยย้อนหลัง 5 ปี (121 งวด) โหลดเรียบร้อย</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>1. กลุ่มหลักจากงวดก่อนหน้า (T-1)</span>
+        <span class="tag tag-blue">รางวัลที่ 1 • 2 ตัวล่าง • หน้า/ท้าย 3 ตัว</span>
+      </div>
+      <div id="groupMain"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>2. กลุ่มเจาะตำแหน่ง &amp; ย้อนหลัง 2–3 งวด</span>
+        <span class="tag tag-amber">ซ้ำต่ำ 0.85%–1.78%</span>
+      </div>
+      <div id="groupSub"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>3. เลขอาจารย์ / โพยดับ &amp; สถิติหวยไทย 5 ปี</span>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span class="tag tag-blue" id="teacherCount">0 ตัว</span>
+          <button type="button" class="mode-pill both" id="btnTeacherMode" onclick="cycleTeacherMode()">ตัดตรง+กลับ</button>
+        </div>
+      </div>
+      <textarea id="teacherInput" placeholder="วางโพยเลขดัง/เลขอาจารย์หรือพิมพ์เลขที่ต้องการตัด เช่น 14 28 79 375 866" oninput="onTeacherChange()"></textarea>
+      <div class="row-actions">
+        <button type="button" class="btn btn-ghost" onclick="insertSpace()">␣ เว้นวรรค</button>
+        <button type="button" class="btn btn-ghost" onclick="keepTeacherCurrent()">📌 บันทึกงวดนี้ (ลง Backtest)</button>
+        <button type="button" class="btn btn-danger" onclick="clearTeacher()">ล้างเลขอาจารย์</button>
+      </div>
+
+      <div class="struct-row">
+        <div class="struct-label">
+          <span>ชั้นที่ 4: เลขเบิ้ล (00–99)</span>
+          <span class="struct-sub">หวยไทย 5 ปีออกเบิ้ลเพียง 7.44% (ต่ำกว่าค่าสุ่ม 10%)</span>
+        </div>
+        <input type="checkbox" id="chkDouble" checked onchange="onLiveOptChange()" />
+      </div>
+
+      <div class="struct-row">
+        <div class="struct-label">
+          <span>ชั้นที่ 4 เสริม: เก็บเบิ้ลร้อน 77, 44 ไว้แทง</span>
+          <span class="struct-sub">ไม่ตัด 77 (4 ครั้ง) และ 44 (3 ครั้ง) ซึ่งเป็นเบิ้ลที่ออกบ่อยสุดใน 5 ปี</span>
+        </div>
+        <input type="checkbox" id="chkKeepMidDouble" checked onchange="onLiveOptChange()" />
+      </div>
+
+      <div class="struct-row">
+        <div class="struct-label">
+          <span>ชั้นที่ 5A: แต้มสุดขอบ (8 ตัว)</span>
+          <span class="struct-sub">ตัด 01, 10, 02, 20, 79, 97, 89, 98 (ซ้ำ 1.91%)</span>
+        </div>
+        <input type="checkbox" id="chkEdgeSum" checked onchange="onLiveOptChange()" />
+      </div>
+
+      <div class="struct-row">
+        <div class="struct-label">
+          <span>ชั้นที่ 5B: เลขเย็นจัด 5 ปี (8 ตัวที่ไม่เคยออกเลย 0 ครั้ง)</span>
+          <span class="struct-sub">ตัด 13, 25, 34, 39, 49, 74, 76, 86</span>
+        </div>
+        <input type="checkbox" id="chkColdNums" checked onchange="onLiveOptChange()" />
+      </div>
+
+      <div class="struct-row">
+        <div class="struct-label">
+          <span>ชั้นที่ 6A: ตัด -1 บน/ล่างงวดก่อน</span>
+          <span class="struct-sub" id="adjMinus1Preview">เช่น งวดก่อน 75 / 83 → ตัด 74, 82</span>
+        </div>
+        <button type="button" class="mode-pill off" id="btnAdjMinus1Mode" onclick="cycleAdjMode('minus')">ปิดตัด</button>
+      </div>
+
+      <div class="struct-row">
+        <div class="struct-label">
+          <span>ชั้นที่ 6B: ตัด +1 บน/ล่างงวดก่อน (ซ้ำต่ำ 0.85%–1.35%)</span>
+          <span class="struct-sub" id="adjPlus1Preview">เช่น งวดก่อน 75 / 83 → ตัด 76, 84</span>
+        </div>
+        <button type="button" class="mode-pill both" id="btnAdjPlus1Mode" onclick="cycleAdjMode('plus')">ตัดตรง+กลับ</button>
+      </div>
+
+      <div class="struct-row">
+        <div class="struct-label">
+          <span>ด่านเติม 1: สุดขั้ว 2 มิติ (ฐาน 121 งวด • สูงสุด 5 ตัว)</span>
+          <span class="struct-sub">เรียงตัดตัวที่สถิติหวยไทย 5 ปีออกน้อยสุดก่อน (กันตัดสูง-สูง/ต่ำ-ต่ำ เกินกลุ่มละ 2 ตัว)</span>
+        </div>
+        <input type="checkbox" id="chkExtreme2D" checked onchange="onLiveOptChange()" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span style="color:#34d399; font-size:1rem;">ผังจิ้มแทง 40 ตัว (เทียบตาราง 00–99)</span>
+        <span class="tag tag-green" id="cutSummaryBadge">เหลือแทง 40</span>
+      </div>
+
+      <div id="backtestBanner"></div>
+      <div class="mix-meter" id="mixMeter"></div>
+      <div class="dist-bar" id="distBar"></div>
+
+      <div class="board-toolbar">
+        <div class="view-tabs">
+          <button type="button" class="btn btn-ghost active-tab" id="btnViewBoard" onclick="setBoardView('board')">ผัง 00–99 (6 คอลัมน์)</button>
+          <button type="button" class="btn btn-ghost" id="btnViewCompact" onclick="setBoardView('compact')">เฉพาะ 40 ตัว</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:5px;">
+          <span class="tick-status" id="tickCounter">จิ้มแล้ว 0/40</span>
+          <button type="button" class="btn btn-ghost" style="padding:4px 8px; font-size:0.72rem;" onclick="clearTicked()">รีเซ็ตติ๊ก</button>
+        </div>
+      </div>
+
+      <div id="betBoardContainer"></div>
+
+      <button type="button" class="btn btn-green full" onclick="copyNumbers('space')">
+        📋 คัดลอกแบบเว้นวรรค (พร้อมวางแทง)
+      </button>
+      <button type="button" class="btn btn-primary full" style="margin-top:8px;" onclick="saveLiveBetToBacktest()">
+        💾 บันทึกข้อมูลหน้าแทงจริงเข้า Backtest
+      </button>
+      <div class="row-actions" style="margin-bottom:10px; align-items:center;">
+        <button type="button" class="btn btn-ghost" style="flex:1" onclick="copyNumbers('newline')">คัดลอกขึ้นบรรทัดใหม่</button>
+        <button type="button" class="btn btn-ghost" style="flex:1" onclick="copyNumbers('row10')">คัดลอกแถวละ 10 ตัว</button>
+        <div style="display:flex; align-items:center; gap:4px; background:#0f172a; border:1px solid var(--border); border-radius:10px; padding:3px 6px;">
+          <label for="calcSeedInput" style="font-size:0.74rem; color:#94a3b8; font-weight:600;">Seed</label>
+          <input type="number" id="calcSeedInput" value="1" min="1" max="9999" style="width:54px; padding:4px 5px; text-align:center; font-size:0.8rem; font-weight:700;" onchange="onCalcSeedChange()" />
+          <button type="button" class="btn btn-ghost" style="padding:5px 8px; font-size:0.76rem; border:none;" onclick="reshuffleBalance()">🔀 สลับชุดเกลี่ย</button>
+        </div>
+      </div>
+
+      <details class="cut-details" open>
+        <summary id="detailSummary">📊 ดูรายละเอียดเลขที่ถูกตัดทุกด่าน (60 ตัว)</summary>
+        <div class="tier-stack" id="cutDetailList"></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- PAGE 2: BACKTEST SIMULATOR -->
+  <section class="page-section" id="pageBacktest">
+    <h1 class="title" style="font-size:1.22rem; margin-bottom:4px;">Backtest Simulator หวยรัฐบาลไทย สูตร 2 เด้ง v1.0 (ฐาน 5 ปี 121 งวด)</h1>
+    <div class="subtitle" style="margin-bottom:14px;">ทดสอบย้อนหลังสลากกินแบ่งรัฐบาล (2021-12-01 ถึง 2026-12-01) • ปรับชั้นตัดและเทียบสูตร M1–M4 ได้ทันที</div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span>➕ เพิ่ม / แก้ไขผลงวดใหม่</span>
+          <span class="tag tag-green" id="dbCountBadge">รวม 121 งวด</span>
+        </div>
+
+        <div class="form-row">
+          <button type="button" class="btn btn-amber" id="btnBtFetchLatest" onclick="btAutoFetchLatest()">⚡ ดึงงวดล่าสุดจาก GLO API</button>
+        </div>
+        <div class="status-bar" id="btAutoStatus" style="margin-top:0; margin-bottom:10px;">พร้อมใช้งาน • เพิ่มงวดใหม่หรือแก้ไขงวดเดิมได้ทันที</div>
+
+        <div class="form-row">
+          <div class="field" style="max-width:170px;">
+            <label>วันที่ออกรางวัล (ค.ศ.)</label>
+            <input type="date" id="inDatePicker" onchange="onInDatePickerChange()" />
+            <span id="inDateThaiLabel" style="font-size:0.7rem; color:#94a3b8;"></span>
+          </div>
+          <div class="field" style="max-width:130px;">
+            <label>รางวัลที่ 1 (6 หลัก)</label>
+            <input type="text" inputmode="numeric" id="inFirst6" maxlength="6" placeholder="เช่น 272375" />
+          </div>
+          <div class="field" style="max-width:95px;">
+            <label>2 ตัวล่าง</label>
+            <input type="text" inputmode="numeric" id="inBot2" maxlength="2" placeholder="เช่น 83" />
+          </div>
+        </div>
+
+        <div class="sub-rounds-box">
+          <div class="sub-rounds-title">
+            <span>รางวัลเลขหน้า 3 ตัว &amp; เลขท้าย 3 ตัวของงวดนี้</span>
+            <button type="button" class="btn btn-ghost" style="padding:2px 7px; font-size:0.7rem;" onclick="clearBtFormInputs()">ล้างช่อง</button>
+          </div>
+          <div class="mini-grid">
+            <div class="mini-item">
+              <span>เลขหน้า 3 ตัว (2 รางวัล)</span>
+              <div class="mini-inputs">
+                <input type="text" inputmode="numeric" id="inFront3_1" maxlength="3" placeholder="หน้า 1" />
+                <input type="text" inputmode="numeric" id="inFront3_2" maxlength="3" placeholder="หน้า 2" />
+              </div>
+            </div>
+            <div class="mini-item">
+              <span>เลขท้าย 3 ตัว (2 รางวัล)</span>
+              <div class="mini-inputs">
+                <input type="text" inputmode="numeric" id="inBack3_1" maxlength="3" placeholder="ท้าย 1" />
+                <input type="text" inputmode="numeric" id="inBack3_2" maxlength="3" placeholder="ท้าย 2" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:10px;">
+          <label>เลขอาจารย์ / โพยดับของงวดนี้ (คั่นเว้นวรรค)</label>
+          <textarea id="inTeacher" placeholder="ตัวอย่าง: 14 28 79 375 866"></textarea>
+        </div>
+        <div class="form-row">
+          <button type="button" class="btn btn-green" onclick="addOrUpdateDraw()">💾 บันทึกงวดนี้</button>
+          <button type="button" class="btn btn-ghost" onclick="exportDatabase()">📤 Export JSON</button>
+          <button type="button" class="btn btn-ghost" onclick="document.getElementById('importFile').click()">📥 Import JSON</button>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importDatabase(event)" />
+          <button type="button" class="btn btn-danger" onclick="confirmResetDatabase()">รีเซ็ตฐานเริ่มต้น</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>⚙️ ตั้งค่าเงื่อนไขสูตรหวยไทย (ซิงก์ตรงกับหน้าแทงจริง)</span>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span class="badge-save" id="btOptsSaveBadge">💾 จำค่าอัตโนมัติ</span>
+            <span class="tag tag-blue">ทุน 20 บ./ตัว (1,600 บ./งวด)</span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>ขอบเขตงวดที่ใช้ทดสอบ</label>
+            <select id="filterScope" onchange="onFilterScopeChange()">
+              <option value="all" selected>ทุกงวดในฐาน 5 ปี (120 งวด)</option>
+              <option value="last12">12 งวดล่าสุด (6 เดือน)</option>
+              <option value="last24">24 งวดล่าสุด (1 ปี)</option>
+              <option value="last48">48 งวดล่าสุด (2 ปี)</option>
+              <option value="withTeacher">เฉพาะงวดที่มีเลขอาจารย์</option>
+              <option value="customRange">กำหนดช่วงวันที่เอง (ตั้งแต่–ถึง)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>การดึงเลข 3 ตัวอาจารย์</label>
+            <select id="teacher3Mode" onchange="onBtCutOptChange()">
+              <option value="tailOnly" selected>ตัดเฉพาะ 2 ตัวท้าย</option>
+              <option value="headAndTail">ตัดทั้ง 2 ตัวหน้า + 2 ตัวท้าย</option>
+            </select>
+          </div>
+          <div class="field" style="max-width:105px;">
+            <label>Seed สุ่มด่านท้าย</label>
+            <input type="number" id="seedInput" value="1" min="1" max="9999" onchange="onBtCutOptChange()" />
+          </div>
+        </div>
+
+        <div id="customRangeRow" style="background:#0f172a; border:1px solid #334155; padding:10px 12px; border-radius:12px; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+            <span style="font-size:0.78rem; font-weight:700; color:#93c5fd;">📅 ตัวกรองช่วงเวลา Backtest</span>
+            <button type="button" class="btn btn-ghost" style="padding:3px 9px; font-size:0.72rem;" onclick="clearBtDateRange()">ล้างช่วงวันที่</button>
+          </div>
+          <div class="bt-scope-pills" id="btScopePills">
+            <button type="button" class="bt-scope-pill active" data-scope="all" onclick="setFilterScope('all')">ทุกงวด (5 ปี)</button>
+            <button type="button" class="bt-scope-pill" data-scope="last12" onclick="setFilterScope('last12')">12 งวดล่าสุด</button>
+            <button type="button" class="bt-scope-pill" data-scope="last24" onclick="setFilterScope('last24')">24 งวดล่าสุด</button>
+            <button type="button" class="bt-scope-pill" data-scope="last48" onclick="setFilterScope('last48')">48 งวดล่าสุด</button>
+            <button type="button" class="bt-scope-pill" data-scope="withTeacher" onclick="setFilterScope('withTeacher')">มีอาจารย์</button>
+            <button type="button" class="bt-scope-pill" data-scope="customRange" onclick="setFilterScope('customRange')">📅 ช่วงวันที่เอง</button>
+          </div>
+          <div class="form-row" style="margin-bottom:0; align-items:flex-end;">
+            <div class="field" style="min-width:140px;">
+              <label>ตั้งแต่วันที่</label>
+              <input type="date" id="btDateFrom" onchange="onBtDateChange()" />
+            </div>
+            <div class="field" style="min-width:140px;">
+              <label>ถึงวันที่</label>
+              <input type="date" id="btDateTo" onchange="onBtDateChange()" />
+            </div>
+            <label class="chk-item" style="margin:0; padding:7px 10px; gap:8px;">
+              <span style="font-size:0.76rem;">เฉพาะมีอาจารย์</span>
+              <input type="checkbox" id="btRangeTeacherOnly" onchange="onBtDateChange()" />
+            </label>
+          </div>
+        </div>
+
+        <div class="preset-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+            <span style="font-size:0.78rem; font-weight:700; color:#93c5fd;">💾 สูตรที่บันทึกไว้ (M1–M4)</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button type="button" class="btn btn-ghost" style="padding:2px 8px; font-size:0.68rem;" onclick="loadRecommendedPresets()">↺ โหลดสูตรแนะนำ M1–M3</button>
+              <span style="font-size:0.7rem; color:#94a3b8;">กดปุ่มเพื่อดู Preview</span>
+            </div>
+          </div>
+          <div class="preset-bar" id="btPresetBar"></div>
+          <div class="preset-preview" id="btPresetPreview" style="display:none;"></div>
+        </div>
+
+        <div style="font-size:0.76rem; color:#93c5fd; font-weight:700; margin:4px 0 6px;">เลือกโหมดตัดรายชั้น (กดปุ่มเพื่อสลับ: ตัดตรง+กลับ / ตัดเฉพาะตรง / ปิดตัด)</div>
+        <div class="chk-grid" id="btRoundModesGrid" style="margin-bottom:10px;"></div>
+        <div class="chk-grid">
+          <label class="chk-item">
+            <span>ชั้น 4: เลขเบิ้ลครบ 10 ตัว (00–99)</span>
+            <input type="checkbox" id="optDouble" checked onchange="onBtCutOptChange()" />
+          </label>
+          <label class="chk-item">
+            <span>ชั้น 4 เสริม: เก็บเบิ้ลร้อน 77, 44</span>
+            <input type="checkbox" id="optKeepMidDouble" checked onchange="onBtCutOptChange()" />
+          </label>
+          <label class="chk-item">
+            <span>ชั้น 5A: แต้มสุดขอบ (8 ตัว)</span>
+            <input type="checkbox" id="optEdgeSum" checked onchange="onBtCutOptChange()" />
+          </label>
+          <label class="chk-item">
+            <span>ชั้น 5B: เลขเย็นจัด 5 ปี (8 ตัว)</span>
+            <input type="checkbox" id="optColdNums" checked onchange="onBtCutOptChange()" />
+          </label>
+          <label class="chk-item">
+            <span>ด่านเติม 1: สุดขั้ว 2 มิติ (สูงสุด 5 ตัว)</span>
+            <input type="checkbox" id="optExtreme2D" checked onchange="onBtCutOptChange()" />
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>📋 ตารางผลลัพธ์ Backtest รายงวด (เรียงจากงวดล่าสุด)</span>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <select id="tableLimit" onchange="runBacktest(false)" style="padding:4px 8px; font-size:0.78rem;">
+            <option value="all" selected>แสดงทั้งหมด</option>
+            <option value="24">แสดง 24 งวดล่าสุด (1 ปี)</option>
+            <option value="48">แสดง 48 งวดล่าสุด (2 ปี)</option>
+          </select>
+          <span class="tag tag-blue" id="testedCountBadge">ทดสอบ 0 งวด</span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>งวดวันที่</th>
+              <th>ผลออก (ร.1 / ล่าง)</th>
+              <th>หน้า3 / ท้าย3 (งวดก่อน)</th>
+              <th>เลขอาจารย์</th>
+              <th>เลขที่เหลือแทง (40 ตัว)</th>
+              <th>ผลลัพธ์</th>
+              <th>กำไร (เรต 100)</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="resultTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal-box">
+    <h3 class="modal-title" id="modalTitle">ยืนยันการทำรายการ</h3>
+    <div class="modal-msg" id="modalMsg"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" onclick="closeModal()">ยกเลิก</button>
+      <button type="button" class="btn btn-danger" id="modalConfirmBtn">ยืนยัน</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">บันทึกเรียบร้อย!</div>
+
+<script>
+const DB_STORAGE_KEY = 'thailotto_bt_v1_store';
+const CALC_STORAGE_KEY = 'thailotto_calc_v1_store';
+const OPTS_STORAGE_KEY = 'thailotto_opts_v1_store';
+const THAI_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+
+// ความถี่จริง 00-99 จากสลากกินแบ่งรัฐบาล 5 ปี (121 งวด = 242 ตำแหน่งบน+ล่าง)
+const THAI_5Y_FREQ = [2,1,3,5,2,4,10,4,3,6,1,2,4,0,5,2,3,3,1,3,1,3,1,1,2,0,2,1,1,1,3,2,3,0,0,1,3,2,1,0,1,1,3,3,3,1,5,2,3,0,3,3,5,3,2,1,1,2,4,2,1,4,4,6,3,3,2,3,1,2,3,2,3,2,0,2,0,4,3,5,1,2,2,4,1,3,0,4,1,3,3,3,4,2,3,4,3,2,2,2];
+
+const TARGET_QUAD_40 = { ll: 9, hl: 11, lh: 10, hh: 10 };
+const MIX_TARGET = 21;
+const KEEP_HOT_DOUBLES = ['77', '44'];
+const LAYER5A_EDGE_NUMS = ['01', '10', '02', '20', '79', '97', '89', '98'];
+const LAYER5B_COLD_NUMS = ['13', '25', '34', '39', '49', '74', '76', '86'];
+const EXTREME_2D_NUMS = ['02', '04', '20', '24', '40', '42', '57', '59', '75', '79', '95', '97'];
+
+const BT_ROUND_DEFS = [
+  { key: 'prev1', label: '2 ตัวบน/ล่าง งวดก่อน (T-1)', defaultMode: 'both' },
+  { key: 'head2', label: '2 ตัวหน้า ร.1 งวดก่อน (0.85%)', defaultMode: 'both' },
+  { key: 'mid2', label: 'ร้อย–สิบ ร.1 งวดก่อน', defaultMode: 'off' },
+  { key: 'front3Last2', label: '2 ตัวท้ายของเลขหน้า 3 ตัว (1.27%)', defaultMode: 'straight' },
+  { key: 'back3Last2', label: '2 ตัวท้ายของเลขท้าย 3 ตัว (1.28%)', defaultMode: 'both' },
+  { key: 'front3First2', label: '2 ตัวหน้าของเลขหน้า 3 ตัว (1.28%)', defaultMode: 'straight' },
+  { key: 'back3First2', label: '2 ตัวหน้าของเลขท้าย 3 ตัว (1.69%)', defaultMode: 'off' },
+  { key: 'prev2', label: '2 ตัวบน/ล่าง ย้อนหลัง 2 งวด (T-2)', defaultMode: 'both' },
+  { key: 'prev3', label: '2 ตัวบน/ล่าง ย้อนหลัง 3 งวด (T-3)', defaultMode: 'off' },
+  { key: 'teacher', label: 'เลขอาจารย์ / โพยดับ (ชั้น 3)', defaultMode: 'both' },
+  { key: 'adjMinus1', label: 'งวดก่อน -1 (ชั้น 6A)', defaultMode: 'off' },
+  { key: 'adjPlus1', label: 'งวดก่อน +1 (ชั้น 6B • 0.85%)', defaultMode: 'both' }
+];
+
+const PRESET_SLOTS = ['M1', 'M2', 'M3', 'M4'];
+const DEFAULT_PRESETS = {
+  M1: {
+    name: 'สูตรสมดุล v1 (มาตรฐาน)',
+    teacher3Mode: 'tailOnly',
+    seedInput: 1,
+    roundModes: {
+      prev1: 'both', head2: 'both', mid2: 'off',
+      front3Last2: 'straight', back3Last2: 'both',
+      front3First2: 'straight', back3First2: 'straight',
+      prev2: 'straight', prev3: 'off', teacher: 'both',
+      adjMinus1: 'off', adjPlus1: 'both'
+    },
+    optDouble: true, optKeepMidDouble: true,
+    optEdgeSum: true, optColdNums: true, optExtreme2D: true
+  },
+  M2: {
+    name: 'สูตรคัดแม่น (<1.4% • WR สูงสุด)',
+    teacher3Mode: 'tailOnly',
+    seedInput: 1,
+    roundModes: {
+      prev1: 'both', head2: 'both', mid2: 'off',
+      front3Last2: 'straight', back3Last2: 'both',
+      front3First2: 'straight', back3First2: 'off',
+      prev2: 'both', prev3: 'off', teacher: 'both',
+      adjMinus1: 'off', adjPlus1: 'both'
+    },
+    optDouble: true, optKeepMidDouble: true,
+    optEdgeSum: true, optColdNums: true, optExtreme2D: true
+  },
+  M3: {
+    name: 'สูตรตัดลึก 3 งวด (กำไรสูงสุด)',
+    teacher3Mode: 'tailOnly',
+    seedInput: 1,
+    roundModes: {
+      prev1: 'both', head2: 'both', mid2: 'off',
+      front3Last2: 'straight', back3Last2: 'both',
+      front3First2: 'straight', back3First2: 'straight',
+      prev2: 'both', prev3: 'both', teacher: 'both',
+      adjMinus1: 'off', adjPlus1: 'straight'
+    },
+    optDouble: true, optKeepMidDouble: true,
+    optEdgeSum: false, optColdNums: true, optExtreme2D: true
+  }
+};
+
+const OPT_CHECKBOX_IDS = ['optDouble', 'optKeepMidDouble', 'optEdgeSum', 'optColdNums', 'optExtreme2D'];
+
+const INITIAL_DB = {"draws":[{"date":"2021-12-01","date_th":"01/12/2564","first":"077258","top3":"258","top2":"58","bottom2":"82","front3":["739","740"],"back3":["401","485"],"teacherRaw":""},{"date":"2021-12-16","date_th":"16/12/2564","first":"639235","top3":"235","top2":"35","bottom2":"83","front3":["097","629"],"back3":["476","522"],"teacherRaw":""},{"date":"2021-12-30","date_th":"30/12/2564","first":"819068","top3":"068","top2":"68","bottom2":"36","front3":["591","979"],"back3":["419","547"],"teacherRaw":""},{"date":"2022-01-17","date_th":"17/01/2565","first":"880159","top3":"159","top2":"59","bottom2":"92","front3":["731","786"],"back3":["119","529"],"teacherRaw":""},{"date":"2022-02-01","date_th":"01/02/2565","first":"944308","top3":"308","top2":"08","bottom2":"30","front3":["061","942"],"back3":["485","509"],"teacherRaw":""},{"date":"2022-02-17","date_th":"17/02/2565","first":"098597","top3":"597","top2":"97","bottom2":"57","front3":["085","644"],"back3":["592","816"],"teacherRaw":""},{"date":"2022-03-01","date_th":"01/03/2565","first":"061905","top3":"905","top2":"05","bottom2":"07","front3":["236","834"],"back3":["234","691"],"teacherRaw":""},{"date":"2022-03-16","date_th":"16/03/2565","first":"737867","top3":"867","top2":"67","bottom2":"03","front3":["349","985"],"back3":["788","989"],"teacherRaw":""},{"date":"2022-04-01","date_th":"01/04/2565","first":"970618","top3":"618","top2":"18","bottom2":"10","front3":["391","738"],"back3":["578","870"],"teacherRaw":""},{"date":"2022-04-16","date_th":"16/04/2565","first":"395919","top3":"919","top2":"19","bottom2":"58","front3":["289","859"],"back3":["413","508"],"teacherRaw":""},{"date":"2022-05-02","date_th":"02/05/2565","first":"658642","top3":"642","top2":"42","bottom2":"09","front3":["518","778"],"back3":["041","325"],"teacherRaw":""},{"date":"2022-05-16","date_th":"16/05/2565","first":"155012","top3":"012","top2":"12","bottom2":"06","front3":["247","736"],"back3":["236","540"],"teacherRaw":""},{"date":"2022-06-01","date_th":"01/06/2565","first":"319196","top3":"196","top2":"96","bottom2":"02","front3":["679","817"],"back3":["213","652"],"teacherRaw":""},{"date":"2022-06-16","date_th":"16/06/2565","first":"361807","top3":"807","top2":"07","bottom2":"92","front3":["285","549"],"back3":["106","228"],"teacherRaw":""},{"date":"2022-07-01","date_th":"01/07/2565","first":"981417","top3":"417","top2":"17","bottom2":"61","front3":["242","287"],"back3":["002","542"],"teacherRaw":""},{"date":"2022-07-16","date_th":"16/07/2565","first":"620405","top3":"405","top2":"05","bottom2":"53","front3":["159","834"],"back3":["061","279"],"teacherRaw":""},{"date":"2022-08-01","date_th":"01/08/2565","first":"436594","top3":"594","top2":"94","bottom2":"14","front3":["266","893"],"back3":["282","447"],"teacherRaw":""},{"date":"2022-08-16","date_th":"16/08/2565","first":"331583","top3":"583","top2":"83","bottom2":"42","front3":["271","300"],"back3":["284","876"],"teacherRaw":""},{"date":"2022-09-01","date_th":"01/09/2565","first":"929332","top3":"332","top2":"32","bottom2":"83","front3":["298","725"],"back3":["210","604"],"teacherRaw":""},{"date":"2022-09-16","date_th":"16/09/2565","first":"943703","top3":"703","top2":"03","bottom2":"75","front3":["540","971"],"back3":["432","631"],"teacherRaw":""},{"date":"2022-10-01","date_th":"01/10/2565","first":"484669","top3":"669","top2":"69","bottom2":"50","front3":["206","996"],"back3":["194","278"],"teacherRaw":""},{"date":"2022-10-16","date_th":"16/10/2565","first":"613106","top3":"106","top2":"06","bottom2":"15","front3":["037","158"],"back3":["606","799"],"teacherRaw":""},{"date":"2022-11-01","date_th":"01/11/2565","first":"913106","top3":"106","top2":"06","bottom2":"70","front3":["722","839"],"back3":["343","922"],"teacherRaw":""},{"date":"2022-11-16","date_th":"16/11/2565","first":"121789","top3":"789","top2":"89","bottom2":"64","front3":["532","722"],"back3":["157","973"],"teacherRaw":""},{"date":"2022-12-01","date_th":"01/12/2565","first":"375805","top3":"805","top2":"05","bottom2":"08","front3":["170","786"],"back3":["409","421"],"teacherRaw":""},{"date":"2022-12-16","date_th":"16/12/2565","first":"845093","top3":"093","top2":"93","bottom2":"14","front3":["411","912"],"back3":["593","855"],"teacherRaw":""},{"date":"2022-12-30","date_th":"30/12/2565","first":"157196","top3":"196","top2":"96","bottom2":"58","front3":["007","522"],"back3":["250","425"],"teacherRaw":""},{"date":"2023-01-17","date_th":"17/01/2566","first":"812519","top3":"519","top2":"19","bottom2":"47","front3":["389","443"],"back3":["564","849"],"teacherRaw":""},{"date":"2023-02-01","date_th":"01/02/2566","first":"297411","top3":"411","top2":"11","bottom2":"92","front3":["181","789"],"back3":["101","664"],"teacherRaw":""},{"date":"2023-02-16","date_th":"16/02/2566","first":"590417","top3":"417","top2":"17","bottom2":"80","front3":["195","664"],"back3":["377","523"],"teacherRaw":""},{"date":"2023-03-01","date_th":"01/03/2566","first":"417652","top3":"652","top2":"52","bottom2":"55","front3":["577","919"],"back3":["748","984"],"teacherRaw":""},{"date":"2023-03-16","date_th":"16/03/2566","first":"025873","top3":"873","top2":"73","bottom2":"73","front3":["420","800"],"back3":["355","544"],"teacherRaw":""},{"date":"2023-04-01","date_th":"01/04/2566","first":"087907","top3":"907","top2":"07","bottom2":"99","front3":["111","914"],"back3":["290","698"],"teacherRaw":""},{"date":"2023-04-16","date_th":"16/04/2566","first":"984906","top3":"906","top2":"06","bottom2":"71","front3":["670","678"],"back3":["551","797"],"teacherRaw":""},{"date":"2023-05-02","date_th":"02/05/2566","first":"843019","top3":"019","top2":"19","bottom2":"65","front3":["500","780"],"back3":["187","269"],"teacherRaw":""},{"date":"2023-05-16","date_th":"16/05/2566","first":"132903","top3":"903","top2":"03","bottom2":"99","front3":["678","739"],"back3":["693","731"],"teacherRaw":""},{"date":"2023-06-01","date_th":"01/06/2566","first":"125272","top3":"272","top2":"72","bottom2":"09","front3":["000","681"],"back3":["386","971"],"teacherRaw":""},{"date":"2023-06-16","date_th":"16/06/2566","first":"264872","top3":"872","top2":"72","bottom2":"30","front3":["519","628"],"back3":["202","874"],"teacherRaw":""},{"date":"2023-07-01","date_th":"01/07/2566","first":"922605","top3":"605","top2":"05","bottom2":"16","front3":["281","867"],"back3":["491","947"],"teacherRaw":""},{"date":"2023-07-16","date_th":"16/07/2566","first":"169530","top3":"530","top2":"30","bottom2":"62","front3":["261","384"],"back3":["066","780"],"teacherRaw":""},{"date":"2023-07-31","date_th":"31/07/2566","first":"260453","top3":"453","top2":"53","bottom2":"11","front3":["268","708"],"back3":["387","601"],"teacherRaw":""},{"date":"2023-08-16","date_th":"16/08/2566","first":"471782","top3":"782","top2":"82","bottom2":"67","front3":["431","739"],"back3":["737","742"],"teacherRaw":""},{"date":"2023-09-01","date_th":"01/09/2566","first":"915478","top3":"478","top2":"78","bottom2":"91","front3":["521","596"],"back3":["291","692"],"teacherRaw":""},{"date":"2023-09-16","date_th":"16/09/2566","first":"320812","top3":"812","top2":"12","bottom2":"46","front3":["037","699"],"back3":["057","344"],"teacherRaw":""},{"date":"2023-10-01","date_th":"01/10/2566","first":"727202","top3":"202","top2":"02","bottom2":"66","front3":["324","355"],"back3":["426","615"],"teacherRaw":""},{"date":"2023-10-16","date_th":"16/10/2566","first":"931446","top3":"446","top2":"46","bottom2":"44","front3":["167","398"],"back3":["272","970"],"teacherRaw":""},{"date":"2023-11-01","date_th":"01/11/2566","first":"743951","top3":"951","top2":"51","bottom2":"63","front3":["335","913"],"back3":["019","349"],"teacherRaw":""},{"date":"2023-11-16","date_th":"16/11/2566","first":"557990","top3":"990","top2":"90","bottom2":"14","front3":["346","412"],"back3":["778","961"],"teacherRaw":""},{"date":"2023-12-01","date_th":"01/12/2566","first":"251097","top3":"097","top2":"97","bottom2":"91","front3":["055","265"],"back3":["092","280"],"teacherRaw":""},{"date":"2023-12-16","date_th":"16/12/2566","first":"356757","top3":"757","top2":"57","bottom2":"85","front3":["058","410"],"back3":["584","964"],"teacherRaw":""},{"date":"2023-12-30","date_th":"30/12/2566","first":"625544","top3":"544","top2":"44","bottom2":"89","front3":["600","648"],"back3":["456","882"],"teacherRaw":""},{"date":"2024-01-17","date_th":"17/01/2567","first":"105979","top3":"979","top2":"79","bottom2":"61","front3":["429","931"],"back3":["196","635"],"teacherRaw":""},{"date":"2024-02-01","date_th":"01/02/2567","first":"607063","top3":"063","top2":"63","bottom2":"09","front3":["454","943"],"back3":["544","591"],"teacherRaw":""},{"date":"2024-02-16","date_th":"16/02/2567","first":"941395","top3":"395","top2":"95","bottom2":"43","front3":["056","330"],"back3":["375","587"],"teacherRaw":""},{"date":"2024-03-01","date_th":"01/03/2567","first":"253603","top3":"603","top2":"03","bottom2":"79","front3":["900","975"],"back3":["382","703"],"teacherRaw":""},{"date":"2024-03-16","date_th":"16/03/2567","first":"997626","top3":"626","top2":"26","bottom2":"78","front3":["509","571"],"back3":["329","794"],"teacherRaw":""},{"date":"2024-04-01","date_th":"01/04/2567","first":"803481","top3":"481","top2":"81","bottom2":"90","front3":["122","809"],"back3":["559","947"],"teacherRaw":""},{"date":"2024-04-16","date_th":"16/04/2567","first":"943598","top3":"598","top2":"98","bottom2":"79","front3":["727","729"],"back3":["154","200"],"teacherRaw":""},{"date":"2024-05-02","date_th":"02/05/2567","first":"980116","top3":"116","top2":"16","bottom2":"17","front3":["104","763"],"back3":["634","833"],"teacherRaw":""},{"date":"2024-05-16","date_th":"16/05/2567","first":"205690","top3":"690","top2":"90","bottom2":"60","front3":["747","885"],"back3":["070","137"],"teacherRaw":""},{"date":"2024-06-01","date_th":"01/06/2567","first":"530593","top3":"593","top2":"93","bottom2":"42","front3":["194","364"],"back3":["421","734"],"teacherRaw":""},{"date":"2024-06-16","date_th":"16/06/2567","first":"518504","top3":"504","top2":"04","bottom2":"31","front3":["016","428"],"back3":["426","447"],"teacherRaw":""},{"date":"2024-07-01","date_th":"01/07/2567","first":"434503","top3":"503","top2":"03","bottom2":"89","front3":["839","975"],"back3":["647","778"],"teacherRaw":""},{"date":"2024-07-16","date_th":"16/07/2567","first":"367336","top3":"336","top2":"36","bottom2":"21","front3":["011","331"],"back3":["421","618"],"teacherRaw":""},{"date":"2024-08-01","date_th":"01/08/2567","first":"407041","top3":"041","top2":"41","bottom2":"46","front3":["408","579"],"back3":["070","622"],"teacherRaw":""},{"date":"2024-08-16","date_th":"16/08/2567","first":"095867","top3":"867","top2":"67","bottom2":"28","front3":["212","334"],"back3":["697","728"],"teacherRaw":""},{"date":"2024-09-01","date_th":"01/09/2567","first":"199606","top3":"606","top2":"06","bottom2":"94","front3":["173","220"],"back3":["094","388"],"teacherRaw":""},{"date":"2024-09-16","date_th":"16/09/2567","first":"608662","top3":"662","top2":"62","bottom2":"37","front3":["230","904"],"back3":["008","408"],"teacherRaw":""},{"date":"2024-10-01","date_th":"01/10/2567","first":"718665","top3":"665","top2":"65","bottom2":"59","front3":["053","812"],"back3":["079","566"],"teacherRaw":""},{"date":"2024-10-16","date_th":"16/10/2567","first":"482962","top3":"962","top2":"62","bottom2":"00","front3":["561","648"],"back3":["493","919"],"teacherRaw":""},{"date":"2024-11-01","date_th":"01/11/2567","first":"536044","top3":"044","top2":"44","bottom2":"32","front3":["174","225"],"back3":["063","231"],"teacherRaw":""},{"date":"2024-11-16","date_th":"16/11/2567","first":"187221","top3":"221","top2":"21","bottom2":"38","front3":["036","923"],"back3":["547","980"],"teacherRaw":""},{"date":"2024-12-01","date_th":"01/12/2567","first":"669843","top3":"843","top2":"43","bottom2":"61","front3":["559","626"],"back3":["098","654"],"teacherRaw":""},{"date":"2024-12-16","date_th":"16/12/2567","first":"097863","top3":"863","top2":"63","bottom2":"21","front3":["290","742"],"back3":["339","881"],"teacherRaw":""},{"date":"2025-01-02","date_th":"02/01/2568","first":"730209","top3":"209","top2":"09","bottom2":"51","front3":["065","446"],"back3":["297","376"],"teacherRaw":""},{"date":"2025-01-17","date_th":"17/01/2568","first":"807779","top3":"779","top2":"79","bottom2":"23","front3":["699","961"],"back3":["448","477"],"teacherRaw":""},{"date":"2025-02-01","date_th":"01/02/2568","first":"558700","top3":"700","top2":"00","bottom2":"51","front3":["285","418"],"back3":["685","824"],"teacherRaw":""},{"date":"2025-02-16","date_th":"16/02/2568","first":"847377","top3":"377","top2":"77","bottom2":"50","front3":["268","613"],"back3":["001","652"],"teacherRaw":""},{"date":"2025-03-01","date_th":"01/03/2568","first":"818894","top3":"894","top2":"94","bottom2":"54","front3":["139","530"],"back3":["656","781"],"teacherRaw":""},{"date":"2025-03-16","date_th":"16/03/2568","first":"757563","top3":"563","top2":"63","bottom2":"32","front3":["595","927"],"back3":["309","457"],"teacherRaw":""},{"date":"2025-04-01","date_th":"01/04/2568","first":"669687","top3":"687","top2":"87","bottom2":"36","front3":["635","760"],"back3":["180","666"],"teacherRaw":""},{"date":"2025-04-16","date_th":"16/04/2568","first":"266227","top3":"227","top2":"27","bottom2":"85","front3":["254","413"],"back3":["474","760"],"teacherRaw":""},{"date":"2025-05-02","date_th":"02/05/2568","first":"213388","top3":"388","top2":"88","bottom2":"06","front3":["116","826"],"back3":["167","662"],"teacherRaw":""},{"date":"2025-05-16","date_th":"16/05/2568","first":"251309","top3":"309","top2":"09","bottom2":"87","front3":["109","231"],"back3":["631","965"],"teacherRaw":""},{"date":"2025-06-01","date_th":"01/06/2568","first":"559352","top3":"352","top2":"52","bottom2":"20","front3":["134","349"],"back3":["044","307"],"teacherRaw":""},{"date":"2025-06-16","date_th":"16/06/2568","first":"507392","top3":"392","top2":"92","bottom2":"06","front3":["017","243"],"back3":["299","736"],"teacherRaw":""},{"date":"2025-07-01","date_th":"01/07/2568","first":"949246","top3":"246","top2":"46","bottom2":"91","front3":["169","680"],"back3":["261","918"],"teacherRaw":""},{"date":"2025-07-16","date_th":"16/07/2568","first":"245324","top3":"324","top2":"24","bottom2":"26","front3":["171","995"],"back3":["084","336"],"teacherRaw":""},{"date":"2025-08-01","date_th":"01/08/2568","first":"811852","top3":"852","top2":"52","bottom2":"50","front3":["142","525"],"back3":["512","891"],"teacherRaw":""},{"date":"2025-08-16","date_th":"16/08/2568","first":"994865","top3":"865","top2":"65","bottom2":"63","front3":["247","602"],"back3":["834","989"],"teacherRaw":""},{"date":"2025-09-01","date_th":"01/09/2568","first":"506356","top3":"356","top2":"56","bottom2":"31","front3":["012","131"],"back3":["022","209"],"teacherRaw":""},{"date":"2025-09-16","date_th":"16/09/2568","first":"074646","top3":"646","top2":"46","bottom2":"58","front3":["512","740"],"back3":["308","703"],"teacherRaw":""},{"date":"2025-10-01","date_th":"01/10/2568","first":"876978","top3":"978","top2":"78","bottom2":"77","front3":["532","843"],"back3":["280","605"],"teacherRaw":""},{"date":"2025-10-16","date_th":"16/10/2568","first":"059696","top3":"696","top2":"96","bottom2":"61","front3":["531","955"],"back3":["476","889"],"teacherRaw":""},{"date":"2025-11-01","date_th":"01/11/2568","first":"345898","top3":"898","top2":"98","bottom2":"87","front3":["328","449"],"back3":["111","690"],"teacherRaw":""},{"date":"2025-11-16","date_th":"16/11/2568","first":"458145","top3":"145","top2":"45","bottom2":"37","front3":["242","602"],"back3":["239","389"],"teacherRaw":""},{"date":"2025-12-01","date_th":"01/12/2568","first":"461252","top3":"252","top2":"52","bottom2":"22","front3":["389","655"],"back3":["137","995"],"teacherRaw":""},{"date":"2025-12-16","date_th":"16/12/2568","first":"763895","top3":"895","top2":"95","bottom2":"52","front3":["176","431"],"back3":["014","449"],"teacherRaw":""},{"date":"2026-01-02","date_th":"02/01/2569","first":"837706","top3":"706","top2":"06","bottom2":"16","front3":["347","694"],"back3":["288","765"],"teacherRaw":""},{"date":"2026-01-17","date_th":"17/01/2569","first":"878972","top3":"972","top2":"72","bottom2":"02","front3":["299","815"],"back3":["363","662"],"teacherRaw":""},{"date":"2026-02-01","date_th":"01/02/2569","first":"174629","top3":"629","top2":"29","bottom2":"48","front3":["195","917"],"back3":["041","408"],"teacherRaw":""},{"date":"2026-02-16","date_th":"16/02/2569","first":"340563","top3":"563","top2":"63","bottom2":"07","front3":["241","527"],"back3":["169","578"],"teacherRaw":""},{"date":"2026-03-01","date_th":"01/03/2569","first":"820866","top3":"866","top2":"66","bottom2":"06","front3":["054","479"],"back3":["068","837"],"teacherRaw":""},{"date":"2026-03-16","date_th":"16/03/2569","first":"833009","top3":"009","top2":"09","bottom2":"64","front3":["510","983"],"back3":["439","954"],"teacherRaw":""},{"date":"2026-04-01","date_th":"01/04/2569","first":"292514","top3":"514","top2":"14","bottom2":"47","front3":["113","406"],"back3":["098","851"],"teacherRaw":""},{"date":"2026-04-16","date_th":"16/04/2569","first":"309612","top3":"612","top2":"12","bottom2":"77","front3":["108","355"],"back3":["424","868"],"teacherRaw":""},{"date":"2026-05-02","date_th":"02/05/2569","first":"536077","top3":"077","top2":"77","bottom2":"43","front3":["267","318"],"back3":["065","153"],"teacherRaw":""},{"date":"2026-05-16","date_th":"16/05/2569","first":"107387","top3":"387","top2":"87","bottom2":"08","front3":["091","298"],"back3":["602","716"],"teacherRaw":""},{"date":"2026-06-01","date_th":"01/06/2569","first":"173770","top3":"770","top2":"70","bottom2":"95","front3":["415","848"],"back3":["410","938"],"teacherRaw":""},{"date":"2026-06-16","date_th":"16/06/2569","first":"287184","top3":"184","top2":"84","bottom2":"48","front3":["434","758"],"back3":["007","721"],"teacherRaw":""},{"date":"2026-07-01","date_th":"01/07/2569","first":"751495","top3":"495","top2":"95","bottom2":"62","front3":["001","980"],"back3":["304","531"],"teacherRaw":""},{"date":"2026-07-16","date_th":"16/07/2569","first":"639214","top3":"214","top2":"14","bottom2":"71","front3":["683","709"],"back3":["427","746"],"teacherRaw":""},{"date":"2026-08-01","date_th":"01/08/2569","first":"932479","top3":"479","top2":"79","bottom2":"69","front3":["413","672"],"back3":["039","154"],"teacherRaw":""},{"date":"2026-08-16","date_th":"16/08/2569","first":"004615","top3":"615","top2":"15","bottom2":"53","front3":["429","731"],"back3":["094","937"],"teacherRaw":""},{"date":"2026-09-01","date_th":"01/09/2569","first":"417212","top3":"212","top2":"12","bottom2":"04","front3":["257","346"],"back3":["136","740"],"teacherRaw":""},{"date":"2026-09-16","date_th":"16/09/2569","first":"730640","top3":"640","top2":"40","bottom2":"64","front3":["060","521"],"back3":["041","266"],"teacherRaw":""},{"date":"2026-10-01","date_th":"01/10/2569","first":"402701","top3":"701","top2":"01","bottom2":"70","front3":["791","912"],"back3":["058","396"],"teacherRaw":""},{"date":"2026-10-16","date_th":"16/10/2569","first":"011781","top3":"781","top2":"81","bottom2":"48","front3":["392","402"],"back3":["171","255"],"teacherRaw":""},{"date":"2026-11-01","date_th":"01/11/2569","first":"423224","top3":"224","top2":"24","bottom2":"85","front3":["300","950"],"back3":["393","804"],"teacherRaw":""},{"date":"2026-11-16","date_th":"16/11/2569","first":"645654","top3":"654","top2":"54","bottom2":"06","front3":["101","938"],"back3":["106","782"],"teacherRaw":""},{"date":"2026-12-01","date_th":"01/12/2569","first":"272375","top3":"375","top2":"75","bottom2":"83","front3":["276","866"],"back3":["417","792"],"teacherRaw":""}]};
+
+let db = { draws: [] };
+let store = { viewMode: 'board', byDate: {} };
+let activeDrawISO = '';
+let state = null;
+let currentBetNumbers = [];
+let pendingModalAction = null;
+let btRoundModes = {};
+let btPresets = {};
+let previewingPresetSlot = null;
+let activePresetSlot = 'M2';
+
+// ---------- HELPERS ----------
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+function openModal(title, msg, onConfirm) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalMsg').textContent = msg;
+  pendingModalAction = onConfirm;
+  document.getElementById('confirmModal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('confirmModal').classList.remove('open');
+  pendingModalAction = null;
+}
+document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+  if (pendingModalAction) pendingModalAction();
+  closeModal();
+});
+
+function switchPage(page) {
+  const isCalc = page === 'calc';
+  document.getElementById('pageCalc').classList.toggle('active', isCalc);
+  document.getElementById('pageBacktest').classList.toggle('active', !isCalc);
+  document.getElementById('navCalc').classList.toggle('active', isCalc);
+  document.getElementById('navBacktest').classList.toggle('active', !isCalc);
+  document.getElementById('mainContainer').classList.toggle('wide', !isCalc);
+  if (!isCalc) runBacktest(false);
+}
+
+function isoToThaiFull(iso) {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '';
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${d} ${THAI_MONTHS[m - 1]} ${y + 543}`;
+}
+function isoToShortThai(iso) {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '';
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${String(y + 543 - 2500).padStart(2,'0')}`;
+}
+function computeNextThaiDrawISO(latestISO) {
+  const [y, m, d] = latestISO.split('-').map(Number);
+  if (d < 15) return `${y}-${String(m).padStart(2,'0')}-16`;
+  const ny = m === 12 ? y + 1 : y;
+  const nm = m === 12 ? 1 : m + 1;
+  return `${ny}-${String(nm).padStart(2,'0')}-01`;
+}
+function rev2(n) { return n[1] + n[0]; }
+function getAdj1(n, delta) {
+  if (!/^\d{2}$/.test(n)) return '';
+  return String((parseInt(n, 10) + delta + 100) % 100).padStart(2, '0');
+}
+function numType(n) {
+  const h1 = parseInt(n[0], 10) >= 5, h2 = parseInt(n[1], 10) >= 5;
+  if (h1 !== h2) return 'mixed';
+  return h1 ? 'hh' : 'll';
+}
+function numQuadrant(n) {
+  const h1 = parseInt(n[0], 10) >= 5, h2 = parseInt(n[1], 10) >= 5;
+  if (h1 && h2) return 'hh';
+  if (!h1 && !h2) return 'll';
+  return h1 ? 'hl' : 'lh';
+}
+function seededRandom(seed) {
+  const x = Math.sin(seed * 9999.13) * 10000;
+  return x - Math.floor(x);
+}
+function modeLabel(mode) {
+  if (mode === 'both') return 'ตัดตรง+กลับ';
+  if (mode === 'straight') return 'ตัดเฉพาะตรง';
+  return 'ปิดตัด';
+}
+function modeTagText(mode) {
+  if (mode === 'both') return '(ตรง+กลับ)';
+  if (mode === 'straight') return '(เฉพาะตัวตรง)';
+  return '(ปิดตัด)';
+}
+function escapeHtmlAttr(str) {
+  return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function extractTeacherNums(raw, mode3) {
+  if (!raw) return [];
+  const cleaned = String(raw).replace(/\b\d{4,}\b/g, ' ');
+  const tokens = cleaned.match(/\d{2,3}/g) || [];
+  const out = new Set();
+  tokens.forEach(tok => {
+    if (tok.length === 2) out.add(tok);
+    else if (tok.length === 3) {
+      out.add(tok.slice(1, 3));
+      if (mode3 === 'headAndTail') out.add(tok.slice(0, 2));
+    }
+  });
+  return Array.from(out);
+}
+function statGuidedCutFromGroup(candidates, maxToCut, seed) {
+  if (maxToCut <= 0 || candidates.length === 0) return [];
+  const need = Math.min(maxToCut, candidates.length);
+  const buckets = Array.from({ length: 10 }, () => []);
+  candidates.forEach(num => buckets[parseInt(num[0], 10)].push(num));
+  buckets.forEach((b, bIdx) => {
+    b.sort((a, c) => {
+      const fa = THAI_5Y_FREQ[parseInt(a, 10)] || 0;
+      const fc = THAI_5Y_FREQ[parseInt(c, 10)] || 0;
+      if (fa !== fc) return fa - fc;
+      return seededRandom(seed + bIdx + parseInt(a, 10)) - seededRandom(seed + bIdx + parseInt(c, 10));
+    });
+  });
+  const cutSet = new Set();
+  let round = 0;
+  while (cutSet.size < need) {
+    const order = [0,1,2,3,4,5,6,7,8,9].sort((a, b) =>
+      seededRandom(seed + round * 19 + a) - seededRandom(seed + round * 19 + b)
+    );
+    let progressed = false;
+    for (const bIdx of order) {
+      if (cutSet.size >= need) break;
+      const avail = buckets[bIdx].filter(n => !cutSet.has(n));
+      if (avail.length > 0) {
+        const pool = avail.slice(0, Math.min(2, avail.length));
+        const pick = Math.floor(seededRandom(seed + cutSet.size * 37 + bIdx) * pool.length);
+        cutSet.add(pool[pick]);
+        progressed = true;
+      }
+    }
+    if (!progressed) break;
+    round++;
+  }
+  return Array.from(cutSet);
+}
+
+// ---------- DB & OPTIONS ----------
+function resetBtRoundModesToDefault() {
+  btRoundModes = {};
+  BT_ROUND_DEFS.forEach(d => { btRoundModes[d.key] = d.defaultMode; });
+}
+
+function initDB() {
+  db = JSON.parse(JSON.stringify(INITIAL_DB));
+  try {
+    const raw = localStorage.getItem(DB_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.draws) && parsed.draws.length > 0) db = parsed;
+    }
+  } catch (e) {}
+  db.draws.sort((a, b) => a.date.localeCompare(b.date));
+  resetBtRoundModesToDefault();
+  loadBacktestOpts();
+  updateDBBadge();
+  populateTargetDrawSelect();
+  const latestISO = db.draws.length ? db.draws[db.draws.length - 1].date : '2026-12-01';
+  const nextISO = computeNextThaiDrawISO(latestISO);
+  document.getElementById('inDatePicker').value = nextISO;
+  onInDatePickerChange();
+}
+
+function saveDB() {
+  db.draws.sort((a, b) => a.date.localeCompare(b.date));
+  try { localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(db)); } catch (e) {}
+  updateDBBadge();
+  populateTargetDrawSelect();
+}
+
+function updateDBBadge() {
+  const withT = db.draws.filter(d => extractTeacherNums(d.teacherRaw, 'tailOnly').length > 0).length;
+  document.getElementById('dbCountBadge').textContent = `รวม ${db.draws.length} งวด (มีอาจารย์ ${withT} งวด)`;
+}
+
+function populateTargetDrawSelect() {
+  const sel = document.getElementById('targetDrawSelect');
+  if (!sel) return;
+  const latestISO = db.draws.length ? db.draws[db.draws.length - 1].date : '2026-12-01';
+  const nextISO = computeNextThaiDrawISO(latestISO);
+  const options = [];
+  options.push(`<option value="${nextISO}">🎯 งวดถัดไป: ${isoToThaiFull(nextISO)} (รอผลออก)</option>`);
+  for (let i = db.draws.length - 1; i >= 0; i--) {
+    const d = db.draws[i];
+    const hasRes = d.first && d.bottom2;
+    const tag = hasRes ? `ร.1: ${d.first} | ล่าง: ${d.bottom2}` : 'รอผลออก';
+    options.push(`<option value="${d.date}">${isoToThaiFull(d.date)} (${tag})</option>`);
+  }
+  sel.innerHTML = options.join('');
+  if (activeDrawISO) sel.value = activeDrawISO;
+}
+
+function loadBacktestOpts() {
+  resetBtRoundModesToDefault();
+  btPresets = JSON.parse(JSON.stringify(DEFAULT_PRESETS));
+  activePresetSlot = 'M2';
+  try {
+    const raw = localStorage.getItem(OPTS_STORAGE_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw);
+      if (saved.filterScope) document.getElementById('filterScope').value = saved.filterScope;
+      if (saved.teacher3Mode) document.getElementById('teacher3Mode').value = saved.teacher3Mode;
+      if (saved.seedInput) document.getElementById('seedInput').value = saved.seedInput;
+      if (saved.btDateFrom) document.getElementById('btDateFrom').value = saved.btDateFrom;
+      if (saved.btDateTo) document.getElementById('btDateTo').value = saved.btDateTo;
+      if (typeof saved.btRangeTeacherOnly === 'boolean') document.getElementById('btRangeTeacherOnly').checked = saved.btRangeTeacherOnly;
+      OPT_CHECKBOX_IDS.forEach(id => {
+        if (typeof saved[id] === 'boolean') document.getElementById(id).checked = saved[id];
+      });
+      if (saved.roundModes) {
+        BT_ROUND_DEFS.forEach(d => {
+          if (['both','straight','off'].includes(saved.roundModes[d.key])) btRoundModes[d.key] = saved.roundModes[d.key];
+        });
+      }
+      if (saved.presets) btPresets = saved.presets;
+      if (saved.activePresetSlot) activePresetSlot = saved.activePresetSlot;
+    }
+  } catch (e) {}
+  syncBtScopePills();
+  renderBtRoundModes();
+  renderPresetBar();
+}
+
+function saveBacktestOpts() {
+  const payload = {
+    filterScope: document.getElementById('filterScope').value,
+    teacher3Mode: document.getElementById('teacher3Mode').value,
+    seedInput: document.getElementById('seedInput').value,
+    btDateFrom: document.getElementById('btDateFrom').value,
+    btDateTo: document.getElementById('btDateTo').value,
+    btRangeTeacherOnly: document.getElementById('btRangeTeacherOnly').checked,
+    roundModes: Object.assign({}, btRoundModes),
+    presets: Object.assign({}, btPresets),
+    activePresetSlot
+  };
+  OPT_CHECKBOX_IDS.forEach(id => { payload[id] = document.getElementById(id).checked; });
+  try { localStorage.setItem(OPTS_STORAGE_KEY, JSON.stringify(payload)); } catch (e) {}
+  const badge = document.getElementById('btOptsSaveBadge');
+  if (badge) {
+    badge.textContent = '✓ บันทึกค่าแล้ว';
+    setTimeout(() => { badge.textContent = '💾 จำค่าอัตโนมัติ'; }, 1200);
+  }
+}
+
+// ---------- PRESETS ----------
+function renderPresetBar() {
+  const bar = document.getElementById('btPresetBar');
+  if (!bar) return;
+  bar.innerHTML = PRESET_SLOTS.map(slot => {
+    const p = btPresets[slot];
+    const cls = ['preset-btn'];
+    if (p) cls.push('has-data');
+    if (previewingPresetSlot === slot) cls.push('selected');
+    if (activePresetSlot === slot && p) cls.push('active-preset');
+    const sub = p ? (p.name ? escapeHtmlAttr(p.name) : 'บันทึกแล้ว') : 'ว่าง';
+    return `<button type="button" class="${cls.join(' ')}" onclick="previewPresetSlot('${slot}')"><span>${slot}</span><small>${sub}</small></button>`;
+  }).join('');
+  renderPresetPreview();
+}
+
+function renderPresetPreview() {
+  const panel = document.getElementById('btPresetPreview');
+  if (!panel) return;
+  if (!previewingPresetSlot) { panel.style.display = 'none'; panel.innerHTML = ''; return; }
+  const slot = previewingPresetSlot;
+  const p = btPresets[slot];
+  panel.style.display = 'block';
+  if (!p) {
+    panel.innerHTML = `
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span><strong>ช่อง ${slot}</strong> ยังไม่ได้บันทึกสูตร</span>
+          <button type="button" class="btn btn-ghost" style="padding:2px 7px; font-size:0.7rem;" onclick="closePresetPreview()">✕ ปิด</button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <input type="text" id="presetNameInput" maxlength="32" placeholder="ตั้งชื่อสูตร (เช่น สูตรเด่นหวยไทย)" style="flex:1; min-width:150px; padding:5px 8px; font-size:0.75rem;" />
+          <button type="button" class="btn btn-green" style="padding:5px 10px; font-size:0.74rem;" onclick="savePresetSlot('${slot}')">💾 บันทึกสูตรปัจจุบันลง ${slot}</button>
+        </div>
+      </div>`;
+    return;
+  }
+  const pill = m => `<span class="mode-pill ${m}" style="padding:1px 6px; font-size:0.66rem; min-width:auto; pointer-events:none;">${modeLabel(m)}</span>`;
+  const roundItems = BT_ROUND_DEFS.map(d => `<div class="preset-preview-item"><span>${d.label}</span>${pill((p.roundModes && p.roundModes[d.key]) || d.defaultMode)}</div>`);
+  const chkLabels = [
+    ['optDouble', 'ชั้น 4: เลขเบิ้ล'],
+    ['optKeepMidDouble', 'เก็บเบิ้ลร้อน 77, 44'],
+    ['optEdgeSum', 'แต้มสุดขอบ (8 ตัว)'],
+    ['optColdNums', 'เลขเย็นจัด 5 ปี (8 ตัว)'],
+    ['optExtreme2D', 'สุดขั้ว 2 มิติ (สูงสุด 5 ตัว)']
+  ];
+  const chkItems = chkLabels.map(([id, lbl]) => {
+    const on = p[id] !== false;
+    return `<div class="preset-preview-item"><span>${lbl}</span><strong style="color:${on ? '#34d399' : '#f87171'};">${on ? '✓ เปิด' : '✕ ปิด'}</strong></div>`;
+  });
+  panel.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+      <div><strong style="color:#38bdf8;">📋 Preview ${slot}${p.name ? ' • ' + escapeHtmlAttr(p.name) : ''}</strong> <span style="color:#94a3b8; font-size:0.68rem;">Seed: ${p.seedInput || 1}</span></div>
+      <button type="button" class="btn btn-ghost" style="padding:2px 7px; font-size:0.7rem;" onclick="closePresetPreview()">✕ ปิด</button>
+    </div>
+    <div style="display:flex; gap:6px; align-items:center; margin-top:7px;">
+      <input type="text" id="presetNameInput" maxlength="32" value="${escapeHtmlAttr(p.name || '')}" placeholder="ชื่อสูตร" style="flex:1; padding:5px 8px; font-size:0.75rem;" />
+      <button type="button" class="btn btn-ghost" style="padding:5px 9px; font-size:0.72rem;" onclick="renamePresetSlot('${slot}')">✏️ แก้ชื่อ</button>
+    </div>
+    <div class="preset-preview-grid">${roundItems.join('')}${chkItems.join('')}</div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <button type="button" class="btn btn-green" style="padding:6px 12px; font-size:0.76rem;" onclick="applyPresetSlot('${slot}')">✅ เรียกใช้สูตร ${slot}</button>
+      <button type="button" class="btn btn-primary" style="padding:6px 10px; font-size:0.76rem;" onclick="savePresetSlot('${slot}')">💾 บันทึกทับ ${slot}</button>
+      <button type="button" class="btn btn-danger" style="padding:6px 10px; font-size:0.76rem;" onclick="deletePresetSlot('${slot}')">🗑️ ลบ ${slot}</button>
+    </div>`;
+}
+function previewPresetSlot(slot) { previewingPresetSlot = (previewingPresetSlot === slot) ? null : slot; renderPresetBar(); }
+function closePresetPreview() { previewingPresetSlot = null; renderPresetBar(); }
+function renamePresetSlot(slot) {
+  if (!btPresets[slot]) return;
+  btPresets[slot].name = (document.getElementById('presetNameInput')?.value || '').trim();
+  saveBacktestOpts(); renderPresetBar(); showToast(`✏️ เปลี่ยนชื่อ ${slot} แล้ว`);
+}
+function savePresetSlot(slot) {
+  const nameVal = (document.getElementById('presetNameInput')?.value || '').trim();
+  const snap = {
+    name: nameVal,
+    teacher3Mode: document.getElementById('teacher3Mode').value,
+    seedInput: parseInt(document.getElementById('seedInput').value, 10) || 1,
+    roundModes: Object.assign({}, btRoundModes)
+  };
+  OPT_CHECKBOX_IDS.forEach(id => { snap[id] = document.getElementById(id).checked; });
+  btPresets[slot] = snap;
+  activePresetSlot = slot;
+  previewingPresetSlot = slot;
+  saveBacktestOpts(); renderPresetBar(); showToast(`💾 บันทึกสูตรลง ${slot} แล้ว`);
+}
+function applyPresetSlot(slot) {
+  const p = btPresets[slot];
+  if (!p) return;
+  document.getElementById('teacher3Mode').value = p.teacher3Mode || 'tailOnly';
+  document.getElementById('seedInput').value = p.seedInput || 1;
+  OPT_CHECKBOX_IDS.forEach(id => { document.getElementById(id).checked = p[id] !== false; });
+  BT_ROUND_DEFS.forEach(d => { btRoundModes[d.key] = (p.roundModes && p.roundModes[d.key]) || d.defaultMode; });
+  activePresetSlot = slot;
+  renderBtRoundModes(); renderPresetBar(); syncBacktestOptsToLiveCalc(); runBacktest();
+  showToast(`✅ เรียกใช้สูตร ${slot} แล้ว`);
+}
+function deletePresetSlot(slot) {
+  delete btPresets[slot];
+  if (activePresetSlot === slot) activePresetSlot = null;
+  saveBacktestOpts(); renderPresetBar(); showToast(`🗑️ ลบสูตร ${slot} แล้ว`);
+}
+function loadRecommendedPresets() {
+  ['M1', 'M2', 'M3'].forEach(s => { btPresets[s] = JSON.parse(JSON.stringify(DEFAULT_PRESETS[s])); });
+  saveBacktestOpts(); renderPresetBar(); showToast('↺ โหลดสูตรแนะนำ M1–M3 แล้ว');
+}
+
+function renderBtRoundModes() {
+  const el = document.getElementById('btRoundModesGrid');
+  if (!el) return;
+  el.innerHTML = BT_ROUND_DEFS.map(d => {
+    const m = btRoundModes[d.key] || d.defaultMode;
+    return `<div class="chk-item"><span>${d.label}</span><button type="button" class="mode-pill ${m}" onclick="cycleBtRoundMode('${d.key}')">${modeLabel(m)}</button></div>`;
+  }).join('');
+}
+function cycleBtRoundMode(key) {
+  const order = ['both', 'straight', 'off'];
+  const cur = btRoundModes[key] || 'both';
+  btRoundModes[key] = order[(order.indexOf(cur) + 1) % order.length];
+  renderBtRoundModes();
+  syncBacktestOptsToLiveCalc();
+  runBacktest();
+}
+function onBtCutOptChange() {
+  syncBacktestOptsToLiveCalc();
+  runBacktest();
+}
+function syncBacktestOptsToLiveCalc() {
+  if (!state) return;
+  state.modes = Object.assign({}, btRoundModes);
+  state.chkDouble = document.getElementById('optDouble').checked;
+  state.chkKeepMidDouble = document.getElementById('optKeepMidDouble').checked;
+  state.chkEdgeSum = document.getElementById('optEdgeSum').checked;
+  state.chkColdNums = document.getElementById('optColdNums').checked;
+  state.chkExtreme2D = document.getElementById('optExtreme2D').checked;
+  state.seed = parseInt(document.getElementById('seedInput').value, 10) || 1;
+  state.teacher3Mode = document.getElementById('teacher3Mode').value || 'tailOnly';
+  applyStateToLiveUI();
+  persistStore();
+  calculate();
+}
+function syncLiveOptsToBacktest() {
+  if (!state) return;
+  btRoundModes = Object.assign({}, state.modes);
+  document.getElementById('optDouble').checked = state.chkDouble;
+  document.getElementById('optKeepMidDouble').checked = state.chkKeepMidDouble;
+  document.getElementById('optEdgeSum').checked = state.chkEdgeSum;
+  document.getElementById('optColdNums').checked = state.chkColdNums;
+  document.getElementById('optExtreme2D').checked = state.chkExtreme2D;
+  document.getElementById('seedInput').value = state.seed || 1;
+  renderBtRoundModes();
+  saveBacktestOpts();
+}
+
+// ---------- LIVE CALCULATOR ----------
+function createDefaultDrawState() {
+  return {
+    prev1First: '', prev1Bot2: '',
+    prev1Front3: ['', ''], prev1Back3: ['', ''],
+    prev2Top2: '', prev2Bot2: '',
+    prev3Top2: '', prev3Bot2: '',
+    prev1Date: '', prev2Date: '', prev3Date: '',
+    teacherText: '',
+    teacher3Mode: document.getElementById('teacher3Mode')?.value || 'tailOnly',
+    modes: Object.assign({}, btRoundModes),
+    chkDouble: document.getElementById('optDouble')?.checked ?? true,
+    chkKeepMidDouble: document.getElementById('optKeepMidDouble')?.checked ?? true,
+    chkEdgeSum: document.getElementById('optEdgeSum')?.checked ?? true,
+    chkColdNums: document.getElementById('optColdNums')?.checked ?? true,
+    chkExtreme2D: document.getElementById('optExtreme2D')?.checked ?? true,
+    seed: parseInt(document.getElementById('seedInput')?.value, 10) || 1,
+    actual: null,
+    tickedNums: []
+  };
+}
+
+function loadCalcStore() {
+  store = { viewMode: 'board', byDate: {} };
+  try {
+    const raw = localStorage.getItem(CALC_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.byDate) store = Object.assign({ viewMode: 'board', byDate: {} }, parsed);
+    }
+  } catch (e) {}
+  const latestISO = db.draws.length ? db.draws[db.draws.length - 1].date : '2026-12-01';
+  switchToDraw(computeNextThaiDrawISO(latestISO), true);
+}
+
+function persistStore() {
+  store.byDate[activeDrawISO] = state;
+  try { localStorage.setItem(CALC_STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+  const badge = document.getElementById('saveBadge');
+  if (badge) {
+    badge.textContent = '✓ บันทึกแล้ว';
+    setTimeout(() => { badge.textContent = '💾 บันทึกอัตโนมัติ'; }, 1200);
+  }
+}
+
+function getDrawHistoryContext(isoDate) {
+  const idx = db.draws.findIndex(d => d.date === isoDate);
+  if (idx >= 0) {
+    return {
+      cur: db.draws[idx],
+      p1: idx >= 1 ? db.draws[idx - 1] : null,
+      p2: idx >= 2 ? db.draws[idx - 2] : null,
+      p3: idx >= 3 ? db.draws[idx - 3] : null
+    };
+  }
+  const earlier = db.draws.filter(d => d.date < isoDate);
+  const n = earlier.length;
+  return {
+    cur: null,
+    p1: n >= 1 ? earlier[n - 1] : null,
+    p2: n >= 2 ? earlier[n - 2] : null,
+    p3: n >= 3 ? earlier[n - 3] : null
+  };
+}
+
+function loadFromEmbeddedDraw(isoDate, showMsg = false, shouldPersist = true) {
+  const ctx = getDrawHistoryContext(isoDate);
+  let loaded = false;
+  if (ctx.p1) {
+    state.prev1First = ctx.p1.first || '';
+    state.prev1Bot2 = ctx.p1.bottom2 || '';
+    state.prev1Front3 = [ctx.p1.front3?.[0] || '', ctx.p1.front3?.[1] || ''];
+    state.prev1Back3 = [ctx.p1.back3?.[0] || '', ctx.p1.back3?.[1] || ''];
+    state.prev1Date = isoToThaiFull(ctx.p1.date);
+    loaded = true;
+  }
+  if (ctx.p2) {
+    state.prev2Top2 = ctx.p2.top2 || (ctx.p2.first ? ctx.p2.first.slice(-2) : '');
+    state.prev2Bot2 = ctx.p2.bottom2 || '';
+    state.prev2Date = isoToThaiFull(ctx.p2.date);
+  }
+  if (ctx.p3) {
+    state.prev3Top2 = ctx.p3.top2 || (ctx.p3.first ? ctx.p3.first.slice(-2) : '');
+    state.prev3Bot2 = ctx.p3.bottom2 || '';
+    state.prev3Date = isoToThaiFull(ctx.p3.date);
+  }
+  if (ctx.cur) {
+    if (ctx.cur.teacherRaw) state.teacherText = ctx.cur.teacherRaw;
+    if (ctx.cur.first && ctx.cur.bottom2) {
+      state.actual = { first: ctx.cur.first, top2: ctx.cur.first.slice(-2), bot2: ctx.cur.bottom2 };
+    } else state.actual = null;
+  } else {
+    state.actual = null;
+  }
+  applyStateToLiveUI();
+  if (shouldPersist && loaded) persistStore();
+  calculate();
+  if (showMsg) {
+    document.getElementById('fetchStatus').textContent = loaded
+      ? `โหลดข้อมูลฐานงวดก่อนหน้าของวันที่ ${isoToThaiFull(isoDate)} เรียบร้อย`
+      : `ไม่พบข้อมูลอ้างอิงสำหรับงวด ${isoToThaiFull(isoDate)}`;
+    if (loaded) showToast(`โหลดข้อมูลงวด ${isoToShortThai(isoDate)} แล้ว`);
+  }
+  return loaded;
+}
+
+function switchToDraw(isoDate, autoLoad = true) {
+  activeDrawISO = isoDate;
+  const sel = document.getElementById('targetDrawSelect');
+  if (sel) sel.value = isoDate;
+  const latestISO = db.draws.length ? db.draws[db.draws.length - 1].date : '2026-12-01';
+  const isUpcoming = isoDate > latestISO;
+  document.getElementById('todayLabel').textContent = isUpcoming
+    ? `🎯 งวดที่จะแทงถัดไป • ${isoToThaiFull(isoDate)}`
+    : `โหมดดูย้อนหลัง • งวดวันที่ ${isoToThaiFull(isoDate)}`;
+
+  const def = createDefaultDrawState();
+  if (store.byDate[isoDate]) {
+    state = Object.assign(def, store.byDate[isoDate]);
+    state.modes = Object.assign({}, def.modes);
+    state.chkDouble = def.chkDouble;
+    state.chkKeepMidDouble = def.chkKeepMidDouble;
+    state.chkEdgeSum = def.chkEdgeSum;
+    state.chkColdNums = def.chkColdNums;
+    state.chkExtreme2D = def.chkExtreme2D;
+    state.seed = def.seed;
+    if (!Array.isArray(state.tickedNums)) state.tickedNums = [];
+  } else {
+    state = def;
+  }
+
+  if (autoLoad && !state.prev1First) {
+    loadFromEmbeddedDraw(isoDate, false, false);
+  } else {
+    const ctx = getDrawHistoryContext(isoDate);
+    state.actual = (ctx.cur && ctx.cur.first && ctx.cur.bottom2)
+      ? { first: ctx.cur.first, top2: ctx.cur.first.slice(-2), bot2: ctx.cur.bottom2 }
+      : null;
+    applyStateToLiveUI();
+    calculate();
+  }
+  document.getElementById('fetchStatus').textContent = `แสดงข้อมูลคำนวณของงวดวันที่ ${isoToThaiFull(isoDate)}`;
+}
+
+function onTargetDrawSelectChange() {
+  const v = document.getElementById('targetDrawSelect').value;
+  if (v) switchToDraw(v, true);
+}
+function shiftTargetDraw(delta) {
+  const sel = document.getElementById('targetDrawSelect');
+  if (!sel) return;
+  const nextIdx = sel.selectedIndex - delta; // options are newest-first
+  if (nextIdx >= 0 && nextIdx < sel.options.length) {
+    sel.selectedIndex = nextIdx;
+    switchToDraw(sel.value, true);
+  }
+}
+function selectNextDraw() {
+  const latestISO = db.draws.length ? db.draws[db.draws.length - 1].date : '2026-12-01';
+  switchToDraw(computeNextThaiDrawISO(latestISO), true);
+}
+function selectLatestDraw() {
+  const latestISO = db.draws.length ? db.draws[db.draws.length - 1].date : '2026-12-01';
+  switchToDraw(latestISO, true);
+}
+
+function applyStateToLiveUI() {
+  document.getElementById('teacherInput').value = state.teacherText || '';
+  document.getElementById('chkDouble').checked = state.chkDouble;
+  document.getElementById('chkKeepMidDouble').checked = state.chkKeepMidDouble;
+  document.getElementById('chkEdgeSum').checked = state.chkEdgeSum;
+  document.getElementById('chkColdNums').checked = state.chkColdNums;
+  document.getElementById('chkExtreme2D').checked = state.chkExtreme2D;
+  document.getElementById('calcSeedInput').value = state.seed || 1;
+  document.getElementById('btnViewBoard').classList.toggle('active-tab', store.viewMode === 'board');
+  document.getElementById('btnViewCompact').classList.toggle('active-tab', store.viewMode === 'compact');
+  updateControlPills();
+  renderLiveDrawRows();
+}
+
+function updateControlPills() {
+  const setPill = (id, mode) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.className = `mode-pill ${mode}`;
+    el.textContent = modeLabel(mode);
+  };
+  setPill('btnTeacherMode', state.modes.teacher || 'both');
+  setPill('btnAdjMinus1Mode', state.modes.adjMinus1 || 'off');
+  setPill('btnAdjPlus1Mode', state.modes.adjPlus1 || 'both');
+}
+
+function cycleLiveMode(key) {
+  const order = ['both', 'straight', 'off'];
+  const cur = state.modes[key] || 'both';
+  state.modes[key] = order[(order.indexOf(cur) + 1) % order.length];
+  renderLiveDrawRows();
+  updateControlPills();
+  persistStore();
+  syncLiveOptsToBacktest();
+  calculate();
+}
+function cycleTeacherMode() { cycleLiveMode('teacher'); }
+function cycleAdjMode(which) { cycleLiveMode(which === 'minus' ? 'adjMinus1' : 'adjPlus1'); }
+
+function renderLiveDrawRows() {
+  const gMain = document.getElementById('groupMain');
+  const gSub = document.getElementById('groupSub');
+  const p1Hint = state.prev1Date ? ` • งวด ${state.prev1Date}` : '';
+  const p2Hint = state.prev2Date ? ` • งวด ${state.prev2Date}` : '';
+  const p3Hint = state.prev3Date ? ` • งวด ${state.prev3Date}` : '';
+  const head2Val = state.prev1First.length === 6 ? state.prev1First.slice(0, 2) : '--';
+  const mid2Val = state.prev1First.length === 6 ? state.prev1First.slice(3, 5) : '--';
+
+  gMain.innerHTML = `
+    <div class="draw-row">
+      <div class="draw-info">
+        <span class="draw-name">รางวัลที่ 1 &amp; 2 ตัวล่าง งวดก่อน (T-1)</span>
+        <span class="draw-sub">ชั้นที่ 1 • ใส่ 6 หลัก + ล่าง 2 หลัก${p1Hint}</span>
+      </div>
+      <div class="draw-inputs">
+        <input type="text" inputmode="numeric" maxlength="6" class="num-box wide6" placeholder="ร.1 6หลัก" value="${state.prev1First}" oninput="onLiveFieldInput('prev1First',6,this)" />
+        <input type="text" inputmode="numeric" maxlength="2" class="num-box" placeholder="ล่าง" value="${state.prev1Bot2}" oninput="onLiveFieldInput('prev1Bot2',2,this)" />
+        <button type="button" class="mode-pill ${state.modes.prev1}" onclick="cycleLiveMode('prev1')">${modeLabel(state.modes.prev1)}</button>
+      </div>
+    </div>
+    <div class="draw-row">
+      <div class="draw-info">
+        <span class="draw-name">เลขหน้า 3 ตัว งวดก่อน (2 ตัวท้าย)</span>
+        <span class="draw-sub">ชั้นที่ 1 • ซ้ำตรงต่ำ 1.27% (ดึง 2 ตัวท้าย)</span>
+      </div>
+      <div class="draw-inputs">
+        <input type="text" inputmode="numeric" maxlength="3" class="num-box" placeholder="หน้า 1" value="${state.prev1Front3[0]}" oninput="onLiveArrInput('prev1Front3',0,3,this)" />
+        <input type="text" inputmode="numeric" maxlength="3" class="num-box" placeholder="หน้า 2" value="${state.prev1Front3[1]}" oninput="onLiveArrInput('prev1Front3',1,3,this)" />
+        <button type="button" class="mode-pill ${state.modes.front3Last2}" onclick="cycleLiveMode('front3Last2')">${modeLabel(state.modes.front3Last2)}</button>
+      </div>
+    </div>
+    <div class="draw-row">
+      <div class="draw-info">
+        <span class="draw-name">เลขท้าย 3 ตัว งวดก่อน (2 ตัวท้าย)</span>
+        <span class="draw-sub">ชั้นที่ 1 • ซ้ำต่ำ 1.28%–1.35% (ดึง 2 ตัวท้าย)</span>
+      </div>
+      <div class="draw-inputs">
+        <input type="text" inputmode="numeric" maxlength="3" class="num-box" placeholder="ท้าย 1" value="${state.prev1Back3[0]}" oninput="onLiveArrInput('prev1Back3',0,3,this)" />
+        <input type="text" inputmode="numeric" maxlength="3" class="num-box" placeholder="ท้าย 2" value="${state.prev1Back3[1]}" oninput="onLiveArrInput('prev1Back3',1,3,this)" />
+        <button type="button" class="mode-pill ${state.modes.back3Last2}" onclick="cycleLiveMode('back3Last2')">${modeLabel(state.modes.back3Last2)}</button>
+      </div>
+    </div>
+  `;
+
+  gSub.innerHTML = `
+    <div class="draw-row">
+      <div class="draw-info">
+        <span class="draw-name">2 ตัวหน้าของ ร.1 งวดก่อน (${head2Val})</span>
+        <span class="draw-sub">ชั้นที่ 2 • ซ้ำต่ำมาก 0.85%–0.88% (ดึงอัตโนมัติจาก ร.1)</span>
+      </div>
+      <div class="draw-inputs">
+        <button type="button" class="mode-pill ${state.modes.head2}" onclick="cycleLiveMode('head2')">${modeLabel(state.modes.head2)}</button>
+      </div>
+    </div>
+    <div class="draw-row">
+      <div class="draw-info">
+        <span class="draw-name">ร้อย–สิบของ ร.1 งวดก่อน (${mid2Val})</span>
+        <span class="draw-sub">ชั้นที่ 2 • ปิดไว้เป็นค่าเริ่มต้น (ซ้ำ 3.39%)</span>
+      </div>
+      <div class="draw-inputs">
+        <button type="button" class="mode-pill ${state.modes.mid2}" onclick="cycleLiveMode('mid2')">${modeLabel(state.modes.mid2)}</button>
+      </div>
+    </div>
+    <div class="draw-row">
+      <div class="draw-info">
+        <span class="draw-name">2 ตัวหน้าของเลขหน้า 3 ตัว (${state.prev1Front3.map(x=>x.length===3?x.slice(0,2):'--').join(', ')})</span>
+        <span class="draw-sub">ชั้นที่ 2 • ซ้ำตรงต่ำ 1.28%</span>
+      </div>
+      <div class="draw-inputs">
+        <button type="button" class="mode-pill ${state.modes.front3First2}" onclick="cycleLiveMode('front3First2')">${modeLabel(state.modes.front3First2)}</button>
+      </div>
+    </div>
+    <div class="draw-row">
+      <div class="draw-info">
+        <span class="draw-name">2 ตัวหน้าของเลขท้าย 3 ตัว (${state.prev1Back3.map(x=>x.length===3?x.slice(0,2):'--').join(', ')})</span>
+        <span class="draw-sub">ชั้นที่ 2 • ซ้ำตรง 1.69%</span>
+      </div>
+      <div class="draw-inputs">
+        <button type="button" class="mode-pill ${state.modes.back3First2}" onclick="cycleLiveMode('back3First2')">${modeLabel(state.modes.back3First2)}</button>
+      </div>
+    </div>
+    <div class="draw-row">
+      <div class="draw-info">
+        <span class="draw-name">ผลย้อนหลัง 2 งวด (T-2)</span>
+        <span class="draw-sub">ชั้นที่ 2 • ซ้ำตรง+กลับ 1.78%${p2Hint}</span>
+      </div>
+      <div class="draw-inputs">
+        <input type="text" inputmode="numeric" maxlength="2" class="num-box" placeholder="บน" value="${state.prev2Top2}" oninput="onLiveFieldInput('prev2Top2',2,this)" />
+        <input type="text" inputmode="numeric" maxlength="2" class="num-box" placeholder="ล่าง" value="${state.prev2Bot2}" oninput="onLiveFieldInput('prev2Bot2',2,this)" />
+        <button type="button" class="mode-pill ${state.modes.prev2}" onclick="cycleLiveMode('prev2')">${modeLabel(state.modes.prev2)}</button>
+      </div>
+    </div>
+    <div class="draw-row">
+      <div class="draw-info">
+        <span class="draw-name">ผลย้อนหลัง 3 งวด (T-3)</span>
+        <span class="draw-sub">ชั้นที่ 2 • ซ้ำตรง+กลับ 1.78%${p3Hint}</span>
+      </div>
+      <div class="draw-inputs">
+        <input type="text" inputmode="numeric" maxlength="2" class="num-box" placeholder="บน" value="${state.prev3Top2}" oninput="onLiveFieldInput('prev3Top2',2,this)" />
+        <input type="text" inputmode="numeric" maxlength="2" class="num-box" placeholder="ล่าง" value="${state.prev3Bot2}" oninput="onLiveFieldInput('prev3Bot2',2,this)" />
+        <button type="button" class="mode-pill ${state.modes.prev3}" onclick="cycleLiveMode('prev3')">${modeLabel(state.modes.prev3)}</button>
+      </div>
+    </div>
+  `;
+}
+
+function onLiveFieldInput(field, maxLen, el) {
+  el.value = el.value.replace(/\D/g, '').slice(0, maxLen);
+  state[field] = el.value;
+  if (field === 'prev1First' && el.value.length === 6) renderLiveDrawRows();
+  persistStore();
+  calculate();
+}
+function onLiveArrInput(field, idx, maxLen, el) {
+  el.value = el.value.replace(/\D/g, '').slice(0, maxLen);
+  state[field][idx] = el.value;
+  if (el.value.length === maxLen) renderLiveDrawRows();
+  persistStore();
+  calculate();
+}
+function onTeacherChange() {
+  state.teacherText = document.getElementById('teacherInput').value;
+  persistStore();
+  calculate();
+}
+function insertSpace() {
+  const ta = document.getElementById('teacherInput');
+  ta.value = ta.value.trimEnd() + ' ';
+  ta.focus();
+  onTeacherChange();
+}
+function clearTeacher() {
+  document.getElementById('teacherInput').value = '';
+  state.teacherText = '';
+  persistStore();
+  calculate();
+}
+function clearCurrentDrawInputs() {
+  state.prev1First = ''; state.prev1Bot2 = '';
+  state.prev1Front3 = ['', '']; state.prev1Back3 = ['', ''];
+  state.prev2Top2 = ''; state.prev2Bot2 = '';
+  state.prev3Top2 = ''; state.prev3Bot2 = '';
+  renderLiveDrawRows();
+  persistStore();
+  calculate();
+  showToast('ล้างช่องงวดนี้แล้ว');
+}
+function onLiveOptChange() {
+  state.chkDouble = document.getElementById('chkDouble').checked;
+  state.chkKeepMidDouble = document.getElementById('chkKeepMidDouble').checked;
+  state.chkEdgeSum = document.getElementById('chkEdgeSum').checked;
+  state.chkColdNums = document.getElementById('chkColdNums').checked;
+  state.chkExtreme2D = document.getElementById('chkExtreme2D').checked;
+  persistStore();
+  syncLiveOptsToBacktest();
+  calculate();
+}
+function onCalcSeedChange() {
+  const val = parseInt(document.getElementById('calcSeedInput').value, 10);
+  state.seed = (val >= 1 && val <= 9999) ? val : 1;
+  document.getElementById('calcSeedInput').value = state.seed;
+  persistStore();
+  syncLiveOptsToBacktest();
+  calculate();
+  showToast(`ใช้ Seed ${state.seed} แล้ว`);
+}
+function reshuffleBalance() {
+  state.seed = (state.seed % 997) + 1;
+  document.getElementById('calcSeedInput').value = state.seed;
+  persistStore();
+  syncLiveOptsToBacktest();
+  calculate();
+  showToast(`สลับชุดเกลี่ยใหม่ (Seed ${state.seed})`);
+}
+function setBoardView(mode) {
+  store.viewMode = mode;
+  document.getElementById('btnViewBoard').classList.toggle('active-tab', mode === 'board');
+  document.getElementById('btnViewCompact').classList.toggle('active-tab', mode === 'compact');
+  persistStore();
+  calculate();
+}
+function toggleTickNum(num) {
+  const idx = state.tickedNums.indexOf(num);
+  if (idx >= 0) state.tickedNums.splice(idx, 1);
+  else state.tickedNums.push(num);
+  persistStore();
+  calculate();
+}
+function clearTicked() {
+  state.tickedNums = [];
+  persistStore();
+  calculate();
+  showToast('ล้างเครื่องหมายติ๊กแล้ว');
+}
+
+function keepTeacherCurrent() {
+  saveLiveBetToBacktest();
+}
+function saveLiveBetToBacktest() {
+  persistStore();
+  syncLiveOptsToBacktest();
+  let row = db.draws.find(d => d.date === activeDrawISO);
+  if (!row) {
+    row = {
+      date: activeDrawISO, date_th: isoToShortThai(activeDrawISO),
+      first: '', top3: '', top2: '', bottom2: '',
+      front3: ['', ''], back3: ['', ''], teacherRaw: '', logged: true
+    };
+    db.draws.push(row);
+  }
+  row.teacherRaw = (state.teacherText || '').trim();
+  row.logged = true;
+  saveDB();
+  if (document.getElementById('pageBacktest').classList.contains('active')) runBacktest(false);
+  showToast(`💾 บันทึกงวด ${isoToShortThai(activeDrawISO)} ลง Backtest แล้ว`);
+}
+
+// ---------- CORE CALCULATION ENGINE ----------
+function computeCutResult(params) {
+  const cutSet = new Set();
+  const tierCards = [];
+  const claim = (nums) => {
+    const out = [];
+    nums.forEach(n => {
+      if (/^\d{2}$/.test(n) && !cutSet.has(n)) {
+        cutSet.add(n);
+        out.push(n);
+      }
+    });
+    return out;
+  };
+  const expand = (vals, mode) => {
+    if (!mode || mode === 'off') return [];
+    const list = [];
+    vals.forEach(v => {
+      if (/^\d{2}$/.test(v)) {
+        list.push(v);
+        if (mode === 'both') list.push(rev2(v));
+      }
+    });
+    return list;
+  };
+
+  const m = params.modes;
+  const p1Top2 = params.prev1First.length >= 2 ? params.prev1First.slice(-2) : '';
+  const p1Head2 = params.prev1First.length === 6 ? params.prev1First.slice(0, 2) : '';
+  const p1Mid2 = params.prev1First.length === 6 ? params.prev1First.slice(3, 5) : '';
+  const f3Last2 = (params.prev1Front3 || []).map(x => x.length === 3 ? x.slice(1, 3) : '');
+  const b3Last2 = (params.prev1Back3 || []).map(x => x.length === 3 ? x.slice(1, 3) : '');
+  const f3First2 = (params.prev1Front3 || []).map(x => x.length === 3 ? x.slice(0, 2) : '');
+  const b3First2 = (params.prev1Back3 || []).map(x => x.length === 3 ? x.slice(0, 2) : '');
+
+  // ชั้นที่ 1: กลุ่มหลัก T-1
+  const tier1 = [
+    ...expand([p1Top2, params.prev1Bot2], m.prev1),
+    ...expand(f3Last2, m.front3Last2),
+    ...expand(b3Last2, m.back3Last2)
+  ];
+  tierCards.push({ title: 'ชั้นที่ 1: กลุ่มหลักงวดก่อน (2บน/2ล่าง + ท้ายของหน้า3/ท้าย3)', nums: claim(tier1), style: '', showFreq: false });
+
+  // ชั้นที่ 2: กลุ่มเจาะตำแหน่ง & ย้อนหลัง 2-3 งวด
+  const tier2 = [
+    ...expand([p1Head2], m.head2),
+    ...expand([p1Mid2], m.mid2),
+    ...expand(f3First2, m.front3First2),
+    ...expand(b3First2, m.back3First2),
+    ...expand([params.prev2Top2, params.prev2Bot2], m.prev2),
+    ...expand([params.prev3Top2, params.prev3Bot2], m.prev3)
+  ];
+  tierCards.push({ title: 'ชั้นที่ 2: เจาะตำแหน่ง ร.1 / หน้าของ 3 ตัว / ย้อนหลัง 2–3 งวด', nums: claim(tier2), style: '', showFreq: false });
+
+  // ชั้นที่ 3: เลขอาจารย์
+  const tBase = extractTeacherNums(params.teacherText, params.teacher3Mode);
+  const tExp = expand(tBase, m.teacher);
+  tierCards.push({ title: `ชั้นที่ 3: เลขอาจารย์ / โพยดับ ${modeTagText(m.teacher)}`, nums: claim(tExp), style: '', showFreq: false });
+
+  // ชั้นที่ 4: เลขเบิ้ล
+  const dblRaw = [];
+  if (params.chkDouble) {
+    const keep = params.chkKeepMidDouble ? new Set(KEEP_HOT_DOUBLES) : new Set();
+    for (let i = 0; i < 10; i++) {
+      const d = `${i}${i}`;
+      if (!keep.has(d)) dblRaw.push(d);
+    }
+  }
+  tierCards.push({
+    title: params.chkKeepMidDouble ? 'ชั้นที่ 4: เลขเบิ้ล (ตัด 8 ตัว • เก็บเบิ้ลร้อน 77, 44)' : 'ชั้นที่ 4: เลขเบิ้ลครบ 10 ตัว (00–99)',
+    nums: claim(dblRaw), style: '', showFreq: false
+  });
+
+  // ชั้นที่ 5A & 5B
+  tierCards.push({ title: 'ชั้นที่ 5A: แต้มสุดขอบ (8 ตัว)', nums: claim(params.chkEdgeSum ? LAYER5A_EDGE_NUMS : []), style: '', showFreq: true });
+  tierCards.push({ title: 'ชั้นที่ 5B: เลขเย็นจัด 5 ปี (ไม่เคยออก 0 ครั้ง • 8 ตัว)', nums: claim(params.chkColdNums ? LAYER5B_COLD_NUMS : []), style: '', showFreq: true });
+
+  // ชั้นที่ 6A & 6B: -1 / +1
+  const adjMinusBase = [getAdj1(p1Top2, -1), getAdj1(params.prev1Bot2, -1)].filter(Boolean);
+  const adjPlusBase = [getAdj1(p1Top2, 1), getAdj1(params.prev1Bot2, 1)].filter(Boolean);
+  const adjMinusExp = expand(adjMinusBase, m.adjMinus1);
+  const adjPlusExp = expand(adjPlusBase, m.adjPlus1);
+  tierCards.push({ title: `ชั้นที่ 6A: ตัด -1 งวดก่อน ${modeTagText(m.adjMinus1)}`, nums: claim(adjMinusExp), style: '', showFreq: false });
+  tierCards.push({ title: `ชั้นที่ 6B: ตัด +1 งวดก่อน ${modeTagText(m.adjPlus1)}`, nums: claim(adjPlusExp), style: '', showFreq: false });
+
+  const all100 = Array.from({ length: 100 }, (_, i) => String(i).padStart(2, '0'));
+  let remaining = all100.filter(n => !cutSet.has(n));
+
+  // ด่านเติม 1: สุดขั้ว 2 มิติ
+  let extremeClaimed = [];
+  if (params.chkExtreme2D && remaining.length > 40) {
+    const needExt = Math.min(remaining.length - 40, 5);
+    const availExt = EXTREME_2D_NUMS.filter(n => !cutSet.has(n)).sort((a, b) => {
+      const fa = THAI_5Y_FREQ[parseInt(a, 10)] || 0;
+      const fb = THAI_5Y_FREQ[parseInt(b, 10)] || 0;
+      if (fa !== fb) return fa - fb;
+      return seededRandom(params.seed + parseInt(a, 10)) - seededRandom(params.seed + parseInt(b, 10));
+    });
+    const picked = [];
+    const quadCap = { hh: 0, ll: 0, hl: 0, lh: 0 };
+    for (const n of availExt) {
+      if (picked.length >= needExt) break;
+      const q = numQuadrant(n);
+      if ((q === 'hh' || q === 'll') && quadCap[q] >= 2) continue;
+      picked.push(n);
+      quadCap[q]++;
+    }
+    extremeClaimed = claim(picked).sort();
+    remaining = all100.filter(n => !cutSet.has(n));
+  }
+  tierCards.push({ title: '🎯 ด่านเติมที่ 1: สุดขั้ว 2 มิติ (เรียงตัดสถิติหวยไทยต่ำ • สูงสุด 5 ตัว)', nums: extremeClaimed, style: 'filler', showFreq: true });
+
+  // ด่านเติม 2: เกลี่ย 4 กลุ่ม
+  let balanceClaimed = [];
+  let stepSeed = 101;
+  while (remaining.length > 40) {
+    const byQuad = { hh: [], ll: [], hl: [], lh: [] };
+    remaining.forEach(n => byQuad[numQuadrant(n)].push(n));
+    const largestQuad = Object.keys(byQuad).sort((a, b) => {
+      const surplusA = byQuad[a].length - TARGET_QUAD_40[a];
+      const surplusB = byQuad[b].length - TARGET_QUAD_40[b];
+      if (surplusB !== surplusA) return surplusB - surplusA;
+      return byQuad[b].length - byQuad[a].length;
+    })[0];
+    const candidates = byQuad[largestQuad];
+    if (!candidates || candidates.length === 0) break;
+    const onePick = statGuidedCutFromGroup(candidates, 1, params.seed + stepSeed);
+    if (onePick.length === 0) break;
+    balanceClaimed.push(...claim(onePick));
+    remaining = all100.filter(n => !cutSet.has(n));
+    stepSeed += 17;
+  }
+  balanceClaimed.sort();
+  tierCards.push({
+    title: `⚖️ ด่านเติมที่ 2: เกลี่ย 4 กลุ่มตามน้ำหนัก 5 ปี (ต่ำ-ต่ำ:${TARGET_QUAD_40.ll} | สูง-ต่ำ:${TARGET_QUAD_40.hl} | ต่ำ-สูง:${TARGET_QUAD_40.lh} | สูง-สูง:${TARGET_QUAD_40.hh})`,
+    nums: balanceClaimed, style: 'balance', showFreq: true
+  });
+
+  return { bet40: remaining.sort(), tierCards, teacherBase: tBase, adjMinusExp: Array.from(new Set(adjMinusExp)), adjPlusExp: Array.from(new Set(adjPlusExp)), p1Top2 };
+}
+
+function renderBettingBoard(activeSet, tickedSet, winSet) {
+  const container = document.getElementById('betBoardContainer');
+  if (store.viewMode === 'compact') {
+    container.innerHTML = `<div class="grid-40">${
+      currentBetNumbers.map(n => {
+        const cls = ['num-card'];
+        if (numType(n) === 'mixed') cls.push('mixed');
+        if (tickedSet.has(n)) cls.push('ticked');
+        if (winSet.has(n)) cls.push('winner');
+        return `<div class="${cls.join(' ')}" onclick="toggleTickNum('${n}')">${n}</div>`;
+      }).join('')
+    }</div>`;
+    return;
+  }
+  let html = '<div class="bet-board-wrap">';
+  for (let start = 0; start <= 90; start += 6) {
+    html += '<div class="bet-row-6">';
+    for (let i = start; i < start + 6; i++) {
+      const num = String(i).padStart(2, '0');
+      if (activeSet.has(num)) {
+        const cls = ['bet-cell', 'active'];
+        if (tickedSet.has(num)) cls.push('ticked');
+        if (winSet.has(num)) cls.push('winner');
+        html += `<div class="${cls.join(' ')}" onclick="toggleTickNum('${num}')">${num}</div>`;
+      } else {
+        html += `<div class="bet-cell cut">${num}</div>`;
+      }
+    }
+    html += '</div>';
+  }
+  html += '<div class="bet-row-last4"><div></div>';
+  for (let i = 96; i <= 99; i++) {
+    const num = String(i).padStart(2, '0');
+    if (activeSet.has(num)) {
+      const cls = ['bet-cell', 'active'];
+      if (tickedSet.has(num)) cls.push('ticked');
+      if (winSet.has(num)) cls.push('winner');
+      html += `<div class="${cls.join(' ')}" onclick="toggleTickNum('${num}')">${num}</div>`;
+    } else {
+      html += `<div class="bet-cell cut">${num}</div>`;
+    }
+  }
+  html += '<div></div></div></div>';
+  container.innerHTML = html;
+}
+
+function calculate() {
+  const res = computeCutResult(state);
+  currentBetNumbers = res.bet40;
+  document.getElementById('teacherCount').textContent = `${res.teacherBase.length} ตัว`;
+
+  const mMinus = state.modes.adjMinus1 || 'off';
+  const mPlus = state.modes.adjPlus1 || 'both';
+  document.getElementById('adjMinus1Preview').textContent = mMinus === 'off'
+    ? `จากงวดก่อน (${res.p1Top2 || '-'} / ${state.prev1Bot2 || '-'}) → ปิดตัด`
+    : (res.adjMinusExp.length ? `จากงวดก่อน (${res.p1Top2 || '-'} / ${state.prev1Bot2 || '-'}) → ตัด ${res.adjMinusExp.join(', ')} ${modeTagText(mMinus)}` : 'ใส่ผลงวดก่อนเพื่อคำนวณ');
+  document.getElementById('adjPlus1Preview').textContent = mPlus === 'off'
+    ? `จากงวดก่อน (${res.p1Top2 || '-'} / ${state.prev1Bot2 || '-'}) → ปิดตัด`
+    : (res.adjPlusExp.length ? `จากงวดก่อน (${res.p1Top2 || '-'} / ${state.prev1Bot2 || '-'}) → ตัด ${res.adjPlusExp.join(', ')} ${modeTagText(mPlus)}` : 'ใส่ผลงวดก่อนเพื่อคำนวณ');
+
+  const activeSet = new Set(currentBetNumbers);
+  const totalCut = 100 - currentBetNumbers.length;
+  const validTicks = (state.tickedNums || []).filter(n => activeSet.has(n));
+  document.getElementById('tickCounter').textContent = `จิ้มแล้ว ${validTicks.length}/${currentBetNumbers.length}`;
+
+  const bannerEl = document.getElementById('backtestBanner');
+  const winSet = new Set();
+  if (state.actual && state.actual.top2 && state.actual.bot2) {
+    const t2 = state.actual.top2, b2 = state.actual.bot2;
+    const hitT = activeSet.has(t2), hitB = activeSet.has(b2);
+    if (hitT) winSet.add(t2);
+    if (hitB) winSet.add(b2);
+    if (hitT && hitB) bannerEl.innerHTML = `<div class="backtest-box hit2"><span>🎉 ผลออก ร.1: ${state.actual.first} / ล่าง: ${b2}</span><span>เข้า 2 เด้งเต็มๆ!</span></div>`;
+    else if (hitT || hitB) bannerEl.innerHTML = `<div class="backtest-box hit1"><span>✅ ผลออก ร.1: ${state.actual.first} / ล่าง: ${b2}</span><span>เข้า 1 เด้ง ${hitT ? 'บน ('+t2+')' : 'ล่าง ('+b2+')'}</span></div>`;
+    else bannerEl.innerHTML = `<div class="backtest-box miss"><span>❌ ผลออก ร.1: ${state.actual.first} / ล่าง: ${b2}</span><span>หลุดทั้ง 2 ฝั่ง</span></div>`;
+  } else {
+    bannerEl.innerHTML = '';
+  }
+
+  let cntMix = 0, cntLL = 0, cntHH = 0;
+  currentBetNumbers.forEach(n => {
+    const t = numType(n);
+    if (t === 'mixed') cntMix++;
+    else if (t === 'll') cntLL++;
+    else cntHH++;
+  });
+  document.getElementById('mixMeter').innerHTML = `
+    <div class="mix-pill highlight">เลขผสม (เป้า ${MIX_TARGET})<br><strong>${cntMix} ตัว</strong></div>
+    <div class="mix-pill">ต่ำ-ต่ำ (เป้า ${TARGET_QUAD_40.ll})<br><strong>${cntLL} ตัว</strong></div>
+    <div class="mix-pill">สูง-สูง (เป้า ${TARGET_QUAD_40.hh})<br><strong>${cntHH} ตัว</strong></div>`;
+
+  const counts = Array(10).fill(0);
+  currentBetNumbers.forEach(n => counts[parseInt(n[0], 10)]++);
+  document.getElementById('distBar').innerHTML = counts.map((c, idx) => `<div class="dist-cell">${idx}x<strong>${c}</strong></div>`).join('');
+
+  renderBettingBoard(activeSet, new Set(validTicks), winSet);
+  document.getElementById('cutSummaryBadge').textContent = `เหลือแทง ${currentBetNumbers.length} | ตัด ${totalCut}`;
+  document.getElementById('detailSummary').textContent = `📊 ดูรายละเอียดเลขที่ถูกตัดทั้ง ${res.tierCards.length} ด่าน (${totalCut} ตัว)`;
+  document.getElementById('cutDetailList').innerHTML = res.tierCards.map(tc => {
+    const formatted = tc.showFreq ? tc.nums.map(n => `${n}(${THAI_5Y_FREQ[parseInt(n, 10)]})`).join(', ') : tc.nums.join(', ');
+    return `<div class="tier-card ${tc.style}"><div class="tier-head"><span class="tier-title">${tc.title}</span><span class="tier-count">${tc.nums.length} ตัว</span></div>${tc.nums.length > 0 ? `<div class="tier-nums">${formatted}</div>` : `<div class="tier-empty">— ไม่มีตัวตัดในด่านนี้ —</div>`}</div>`;
+  }).join('');
+}
+
+function copyNumbers(format) {
+  if (!currentBetNumbers.length) return;
+  let text = '';
+  if (format === 'space') text = currentBetNumbers.join(' ');
+  else if (format === 'newline') text = currentBetNumbers.join('\n');
+  else if (format === 'row10') {
+    const lines = [];
+    for (let i = 0; i < currentBetNumbers.length; i += 10) lines.push(currentBetNumbers.slice(i, i + 10).join(' '));
+    text = lines.join('\n');
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(`คัดลอก ${currentBetNumbers.length} ตัวแล้ว!`)).catch(() => fallbackCopy(text));
+  } else fallbackCopy(text);
+}
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  showToast(`คัดลอก ${currentBetNumbers.length} ตัวแล้ว!`);
+}
+
+// ---------- GLO LIVE FETCH ----------
+async function fetchLatestFromGLO() {
+  const btn = document.getElementById('btnFetchGlo');
+  const status = document.getElementById('fetchStatus');
+  btn.disabled = true;
+  btn.textContent = '⏳ กำลังเชื่อมต่อ GLO API...';
+  try {
+    const res = await fetch('https://www.glo.or.th/api/lottery/getLatestLottery', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}'
+    });
+    const json = await res.json();
+    const r = json.response;
+    if (!r || !r.date || !r.data) throw new Error('Invalid GLO response');
+    const first = r.data.first?.number?.[0]?.value || '';
+    const bot2 = r.data.last2?.number?.[0]?.value || '';
+    const f3 = (r.data.last3f?.number || []).map(x => x.value).sort();
+    const b3 = (r.data.last3b?.number || []).map(x => x.value).sort();
+    const record = {
+      date: r.date, date_th: isoToShortThai(r.date),
+      first, top3: first.slice(-3), top2: first.slice(-2), bottom2: bot2,
+      front3: f3, back3: b3, teacherRaw: ''
+    };
+    const idx = db.draws.findIndex(d => d.date === r.date);
+    if (idx >= 0) {
+      record.teacherRaw = db.draws[idx].teacherRaw || '';
+      db.draws[idx] = record;
+    } else {
+      db.draws.push(record);
+    }
+    saveDB();
+    selectNextDraw();
+    status.textContent = `✅ อัปเดตผลล่าสุดงวด ${isoToThaiFull(r.date)} (ร.1: ${first} / ล่าง: ${bot2}) เรียบร้อย`;
+    showToast(`อัปเดตงวด ${isoToShortThai(r.date)} แล้ว`);
+  } catch (e) {
+    status.textContent = '⚠️ เบราว์เซอร์ติด CORS กับ glo.or.th • กรอกผลเองในหน้า Backtest หรือรัน python scripts/fetch_thailotto.py ได้เลยครับ';
+    showToast('ดึงตรงไม่สำเร็จ (CORS) • ใช้ฐานในเครื่องหรือกรอกเพิ่มได้');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🔄 ดึงผลล่าสุดจาก GLO API (สำนักงานสลากฯ)';
+  }
+}
+
+async function btAutoFetchLatest() {
+  const btn = document.getElementById('btnBtFetchLatest');
+  const statusEl = document.getElementById('btAutoStatus');
+  btn.disabled = true;
+  try {
+    const res = await fetch('https://www.glo.or.th/api/lottery/getLatestLottery', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}'
+    });
+    const json = await res.json();
+    const r = json.response;
+    if (!r || !r.date || !r.data) throw new Error('Invalid');
+    document.getElementById('inDatePicker').value = r.date;
+    onInDatePickerChange();
+    document.getElementById('inFirst6').value = r.data.first?.number?.[0]?.value || '';
+    document.getElementById('inBot2').value = r.data.last2?.number?.[0]?.value || '';
+    const f3 = (r.data.last3f?.number || []).map(x => x.value).sort();
+    const b3 = (r.data.last3b?.number || []).map(x => x.value).sort();
+    document.getElementById('inFront3_1').value = f3[0] || '';
+    document.getElementById('inFront3_2').value = f3[1] || '';
+    document.getElementById('inBack3_1').value = b3[0] || '';
+    document.getElementById('inBack3_2').value = b3[1] || '';
+    statusEl.textContent = `✅ ดึงผลงวดล่าสุด ${isoToThaiFull(r.date)} ลงฟอร์มแล้ว (กดบันทึกเพื่อเพิ่มเข้าฐาน)`;
+  } catch (e) {
+    statusEl.textContent = '⚠️ เบราว์เซอร์ติด CORS กับ glo.or.th • กรอกผลในฟอร์มด้านล่างหรือรัน scripts/fetch_thailotto.py ได้เลย';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ---------- BACKTEST FORM & SIMULATION ----------
+function onInDatePickerChange() {
+  const iso = document.getElementById('inDatePicker').value;
+  document.getElementById('inDateThaiLabel').textContent = iso ? `งวด ${isoToThaiFull(iso)}` : '';
+}
+function clearBtFormInputs() {
+  ['inFirst6', 'inBot2', 'inFront3_1', 'inFront3_2', 'inBack3_1', 'inBack3_2', 'inTeacher'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+}
+function addOrUpdateDraw() {
+  const iso = document.getElementById('inDatePicker').value;
+  const first = document.getElementById('inFirst6').value.replace(/\D/g, '').slice(0, 6);
+  const bot2 = document.getElementById('inBot2').value.replace(/\D/g, '').slice(0, 2);
+  const f3_1 = document.getElementById('inFront3_1').value.replace(/\D/g, '').slice(0, 3);
+  const f3_2 = document.getElementById('inFront3_2').value.replace(/\D/g, '').slice(0, 3);
+  const b3_1 = document.getElementById('inBack3_1').value.replace(/\D/g, '').slice(0, 3);
+  const b3_2 = document.getElementById('inBack3_2').value.replace(/\D/g, '').slice(0, 3);
+  const teacherRaw = document.getElementById('inTeacher').value.trim();
+
+  if (!iso) { showToast('กรุณาเลือกวันที่ออกรางวัล'); return; }
+  if (first.length !== 6 || bot2.length !== 2) { showToast('กรุณากรอกรางวัลที่ 1 (6 หลัก) และ 2 ตัวล่างให้ครบ'); return; }
+
+  const newRow = {
+    date: iso,
+    date_th: isoToShortThai(iso),
+    first,
+    top3: first.slice(-3),
+    top2: first.slice(-2),
+    bottom2: bot2,
+    front3: [f3_1, f3_2].filter(x => x.length === 3).sort(),
+    back3: [b3_1, b3_2].filter(x => x.length === 3).sort(),
+    teacherRaw
+  };
+  const idx = db.draws.findIndex(d => d.date === iso);
+  if (idx >= 0) {
+    if (!teacherRaw && db.draws[idx].teacherRaw) newRow.teacherRaw = db.draws[idx].teacherRaw;
+    db.draws[idx] = newRow;
+    showToast(`อัปเดตงวด ${isoToShortThai(iso)} เรียบร้อย`);
+  } else {
+    db.draws.push(newRow);
+    showToast(`เพิ่มงวด ${isoToShortThai(iso)} แล้ว`);
+  }
+  saveDB();
+  clearBtFormInputs();
+  runBacktest(false);
+}
+function loadDrawToForm(iso) {
+  const row = db.draws.find(d => d.date === iso);
+  if (!row) return;
+  document.getElementById('inDatePicker').value = row.date;
+  onInDatePickerChange();
+  document.getElementById('inFirst6').value = row.first || '';
+  document.getElementById('inBot2').value = row.bottom2 || '';
+  document.getElementById('inFront3_1').value = row.front3?.[0] || '';
+  document.getElementById('inFront3_2').value = row.front3?.[1] || '';
+  document.getElementById('inBack3_1').value = row.back3?.[0] || '';
+  document.getElementById('inBack3_2').value = row.back3?.[1] || '';
+  document.getElementById('inTeacher').value = row.teacherRaw || '';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  showToast(`โหลดข้อมูลงวด ${isoToShortThai(iso)} ขึ้นช่องแก้ไขแล้ว`);
+}
+function deleteDraw(iso) {
+  openModal('ยืนยันการลบ', `ต้องการลบข้อมูลงวดวันที่ ${isoToThaiFull(iso)} ออกจากฐานข้อมูลใช่ไหม?`, () => {
+    db.draws = db.draws.filter(d => d.date !== iso);
+    saveDB();
+    runBacktest(false);
+    showToast(`ลบงวด ${isoToShortThai(iso)} แล้ว`);
+  });
+}
+function exportDatabase() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `thailotto_5y_backup_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  showToast('ส่งออกไฟล์ JSON เรียบร้อย');
+}
+function importDatabase(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed && Array.isArray(parsed.draws)) {
+        db = { draws: parsed.draws };
+        saveDB();
+        runBacktest(false);
+        showToast(`นำเข้าข้อมูล ${db.draws.length} งวดสำเร็จ`);
+      } else showToast('รูปแบบไฟล์ JSON ไม่ถูกต้อง');
+    } catch (err) { showToast('ไม่สามารถอ่านไฟล์ JSON ได้'); }
+  };
+  reader.readAsText(file);
+}
+function confirmResetDatabase() {
+  openModal('รีเซ็ตฐานข้อมูล', `รีเซ็ตกลับเป็นฐานข้อมูลเริ่มต้น ${INITIAL_DB.draws.length} งวด (5 ปี) ใช่ไหม?`, () => {
+    db = JSON.parse(JSON.stringify(INITIAL_DB));
+    saveDB();
+    runBacktest(false);
+    showToast('รีเซ็ตฐานข้อมูลเริ่มต้นแล้ว');
+  });
+}
+
+function syncBtScopePills() {
+  const scope = document.getElementById('filterScope')?.value || 'all';
+  document.querySelectorAll('#btScopePills .bt-scope-pill').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.scope === scope);
+  });
+}
+function setFilterScope(scope) {
+  document.getElementById('filterScope').value = scope;
+  syncBtScopePills();
+  runBacktest();
+}
+function onFilterScopeChange() { syncBtScopePills(); runBacktest(); }
+function onBtDateChange() {
+  if (document.getElementById('btDateFrom').value || document.getElementById('btDateTo').value) {
+    document.getElementById('filterScope').value = 'customRange';
+  }
+  syncBtScopePills();
+  runBacktest();
+}
+function clearBtDateRange() {
+  document.getElementById('btDateFrom').value = '';
+  document.getElementById('btDateTo').value = '';
+  setFilterScope('all');
+}
+
+function runBacktest(shouldSaveOpts = true) {
+  if (shouldSaveOpts) saveBacktestOpts();
+  const scope = document.getElementById('filterScope').value;
+  const baseOpts = {
+    teacher3Mode: document.getElementById('teacher3Mode').value,
+    seed: parseInt(document.getElementById('seedInput').value, 10) || 1,
+    modes: Object.assign({}, btRoundModes),
+    chkDouble: document.getElementById('optDouble').checked,
+    chkKeepMidDouble: document.getElementById('optKeepMidDouble').checked,
+    chkEdgeSum: document.getElementById('optEdgeSum').checked,
+    chkColdNums: document.getElementById('optColdNums').checked,
+    chkExtreme2D: document.getElementById('optExtreme2D').checked
+  };
+
+  const rows = [];
+  for (let i = 1; i < db.draws.length; i++) {
+    const cur = db.draws[i];
+    const p1 = db.draws[i - 1];
+    const p2 = i >= 2 ? db.draws[i - 2] : null;
+    const p3 = i >= 3 ? db.draws[i - 3] : null;
+    const hasResult = cur.first && cur.first.length === 6 && cur.bottom2 && cur.bottom2.length === 2;
+    if (!hasResult && !cur.logged) continue;
+
+    const hasTeacher = extractTeacherNums(cur.teacherRaw, 'tailOnly').length > 0;
+    if (scope === 'withTeacher' && !hasTeacher && !cur.logged) continue;
+    if (scope === 'customRange') {
+      if (document.getElementById('btRangeTeacherOnly').checked && !hasTeacher && !cur.logged) continue;
+      const f = document.getElementById('btDateFrom').value;
+      const t = document.getElementById('btDateTo').value;
+      if (f && cur.date < f) continue;
+      if (t && cur.date > t) continue;
+    }
+
+    const res = computeCutResult({
+      ...baseOpts,
+      prev1First: p1.first || '',
+      prev1Bot2: p1.bottom2 || '',
+      prev1Front3: p1.front3 || ['', ''],
+      prev1Back3: p1.back3 || ['', ''],
+      prev2Top2: p2 ? (p2.top2 || (p2.first ? p2.first.slice(-2) : '')) : '',
+      prev2Bot2: p2 ? (p2.bottom2 || '') : '',
+      prev3Top2: p3 ? (p3.top2 || (p3.first ? p3.first.slice(-2) : '')) : '',
+      prev3Bot2: p3 ? (p3.bottom2 || '') : '',
+      teacherText: cur.teacherRaw || ''
+    });
+
+    const betSet = new Set(res.bet40);
+    const t2 = hasResult ? cur.first.slice(-2) : '--';
+    const b2 = hasResult ? cur.bottom2 : '--';
+    const hitT = hasResult ? betSet.has(t2) : false;
+    const hitB = hasResult ? betSet.has(b2) : false;
+    const hits = hasResult ? ((hitT ? 1 : 0) + (hitB ? 1 : 0)) : -1;
+
+    rows.push({
+      date: cur.date,
+      dateShort: isoToShortThai(cur.date),
+      first: hasResult ? cur.first : '--',
+      b2,
+      hasResult,
+      prevSub: `${(p1.front3 || []).join(',')} | ${(p1.back3 || []).join(',')}`,
+      teacherNums: res.teacherBase,
+      bet40: res.bet40,
+      hitT, hitB, hits,
+      profit100: hasResult ? (hits * 2000 - 1600) : 0
+    });
+  }
+
+  let finalRows = rows;
+  if (scope === 'last12') finalRows = rows.slice(-12);
+  else if (scope === 'last24') finalRows = rows.slice(-24);
+  else if (scope === 'last48') finalRows = rows.slice(-48);
+
+  const completed = finalRows.filter(r => r.hasResult);
+  const total = completed.length;
+  const hit2Cnt = completed.filter(r => r.hits === 2).length;
+  const hit1Cnt = completed.filter(r => r.hits === 1).length;
+  const missCnt = completed.filter(r => r.hits === 0).length;
+  const winCnt = hit2Cnt + hit1Cnt;
+  const winRate = total > 0 ? ((winCnt / total) * 100).toFixed(1) : '0.0';
+  const sideHits = hit2Cnt * 2 + hit1Cnt;
+  const totalSides = total * 2;
+  const sideWinRate = totalSides > 0 ? ((sideHits / totalSides) * 100).toFixed(1) : '0.0';
+  const sumP100 = completed.reduce((acc, r) => acc + r.profit100, 0);
+
+  document.getElementById('testedCountBadge').textContent = `ทดสอบ ${total} งวด`;
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi"><div class="kpi-label">อัตราปิดบวก (Win Rate)</div><div class="kpi-val pos">${winRate}%</div><div class="kpi-sub">${winCnt} / ${total} งวด</div><div class="kpi-sub" style="color:#38bdf8; margin-top:2px;">บน/ล่าง: ${sideWinRate}% (${sideHits}/${totalSides} ฝั่ง)</div></div>
+    <div class="kpi"><div class="kpi-label">ถูก 2 เด้ง</div><div class="kpi-val pos">${hit2Cnt} งวด</div><div class="kpi-sub">${total > 0 ? ((hit2Cnt/total)*100).toFixed(1) : 0}%</div></div>
+    <div class="kpi"><div class="kpi-label">ถูก 1 เด้ง</div><div class="kpi-val">${hit1Cnt} งวด</div><div class="kpi-sub">${total > 0 ? ((hit1Cnt/total)*100).toFixed(1) : 0}%</div></div>
+    <div class="kpi"><div class="kpi-label">หลุด 2 ฝั่ง (0 เด้ง)</div><div class="kpi-val neg">${missCnt} งวด</div><div class="kpi-sub">${total > 0 ? ((missCnt/total)*100).toFixed(1) : 0}%</div></div>
+    <div class="kpi"><div class="kpi-label">กำไรสุทธิ (เรต 100)</div><div class="kpi-val ${sumP100 >= 0 ? 'pos' : 'neg'}">${sumP100 >= 0 ? '+' : ''}${sumP100.toLocaleString()} บ.</div><div class="kpi-sub">ทุน ${(total * 1600).toLocaleString()} บ. | เฉลี่ย ${(total > 0 ? Math.round(sumP100/total) : 0).toLocaleString()}/งวด</div></div>
+  `;
+
+  const limitVal = document.getElementById('tableLimit').value;
+  const rev = finalRows.slice().reverse();
+  const displayRows = limitVal === 'all' ? rev : rev.slice(0, parseInt(limitVal, 10));
+
+  document.getElementById('resultTbody').innerHTML = displayRows.map(r => {
+    const pillCls = !r.hasResult ? 'pill-1' : (r.hits === 2 ? 'pill-2' : (r.hits === 1 ? 'pill-1' : 'pill-0'));
+    const pillTxt = !r.hasResult ? '⏳ รอผลออก' : (r.hits === 2 ? '🎉 2 เด้ง' : (r.hits === 1 ? (r.hitT ? '✅ 1 เด้ง (บน)' : '✅ 1 เด้ง (ล่าง)') : '❌ หลุด'));
+    return `
+      <tr>
+        <td><strong>${r.dateShort}</strong></td>
+        <td><strong>${r.first}</strong> / <strong>${r.b2}</strong></td>
+        <td style="font-family:monospace; font-size:0.72rem; color:#94a3b8;">${r.prevSub}</td>
+        <td style="color:#93c5fd;">${r.teacherNums.length > 0 ? r.teacherNums.join(' ') : '—'}</td>
+        <td style="font-family:monospace; font-size:0.74rem; color:#cbd5e1;">${r.bet40.join(' ')}</td>
+        <td><span class="pill ${pillCls}">${pillTxt}</span></td>
+        <td style="color:${!r.hasResult ? '#94a3b8' : (r.profit100 >= 0 ? '#34d399' : '#f87171')}; font-weight:700;">
+          ${!r.hasResult ? '—' : `${r.profit100 >= 0 ? '+' : ''}${r.profit100.toLocaleString()} บ.`}
+        </td>
+        <td>
+          <button type="button" class="btn btn-ghost" style="padding:3px 7px; font-size:0.72rem;" onclick="loadDrawToForm('${r.date}')">แก้</button>
+          <button type="button" class="btn btn-danger" style="padding:3px 7px; font-size:0.72rem;" onclick="deleteDraw('${r.date}')">ลบ</button>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+initDB();
+loadCalcStore();
+</script>
+</body>
+</html>
