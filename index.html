@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>ตัดเลขดับ หวยรัฐบาลไทย (สูตร 2 เด้ง v1.0 • ฐาน 5 ปี 121 งวด)</title>
+  <title>ตัดเลขดับ หวยรัฐบาลไทย (สูตร 20 ตัว • ฐาน 5 ปี 121 งวด)</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -524,7 +524,7 @@
   <section class="page-section active" id="pageCalc">
     <div class="header">
       <div>
-        <h1 class="title">ตัดเลขดับ หวยรัฐบาลไทย (v1.0 • ฐาน 5 ปี 121 งวด)</h1>
+        <h1 class="title">ตัดเลขดับ หวยรัฐบาลไทย (สูตร 20 ตัว • ฐาน 5 ปี 121 งวด)</h1>
         <div class="subtitle" id="todayLabel">กำลังโหลดฐานข้อมูล...</div>
       </div>
       <span class="badge-save" id="saveBadge">💾 บันทึกอัตโนมัติ</span>
@@ -642,8 +642,8 @@
 
     <div class="card">
       <div class="card-title">
-        <span style="color:#34d399; font-size:1rem;">ผังจิ้มแทง 40 ตัว (เทียบตาราง 00–99)</span>
-        <span class="tag tag-green" id="cutSummaryBadge">เหลือแทง 40</span>
+        <span style="color:#34d399; font-size:1rem;">ผังจิ้มแทง 20 ตัว (เทียบตาราง 00–99)</span>
+        <span class="tag tag-green" id="cutSummaryBadge">เหลือแทง 20</span>
       </div>
 
       <div id="backtestBanner"></div>
@@ -653,10 +653,10 @@
       <div class="board-toolbar">
         <div class="view-tabs">
           <button type="button" class="btn btn-ghost active-tab" id="btnViewBoard" onclick="setBoardView('board')">ผัง 00–99 (6 คอลัมน์)</button>
-          <button type="button" class="btn btn-ghost" id="btnViewCompact" onclick="setBoardView('compact')">เฉพาะ 40 ตัว</button>
+          <button type="button" class="btn btn-ghost" id="btnViewCompact" onclick="setBoardView('compact')">เฉพาะ 20 ตัว</button>
         </div>
         <div style="display:flex; align-items:center; gap:5px;">
-          <span class="tick-status" id="tickCounter">จิ้มแล้ว 0/40</span>
+          <span class="tick-status" id="tickCounter">จิ้มแล้ว 0/20</span>
           <button type="button" class="btn btn-ghost" style="padding:4px 8px; font-size:0.72rem;" onclick="clearTicked()">รีเซ็ตติ๊ก</button>
         </div>
       </div>
@@ -680,7 +680,7 @@
       </div>
 
       <details class="cut-details" open>
-        <summary id="detailSummary">📊 ดูรายละเอียดเลขที่ถูกตัดทุกด่าน (60 ตัว)</summary>
+        <summary id="detailSummary">📊 ดูรายละเอียดเลขที่ถูกตัดทุกด่าน (80 ตัว)</summary>
         <div class="tier-stack" id="cutDetailList"></div>
       </details>
     </div>
@@ -688,7 +688,7 @@
 
   <!-- PAGE 2: BACKTEST SIMULATOR -->
   <section class="page-section" id="pageBacktest">
-    <h1 class="title" style="font-size:1.22rem; margin-bottom:4px;">Backtest Simulator หวยรัฐบาลไทย สูตร 2 เด้ง v1.0 (ฐาน 5 ปี 121 งวด)</h1>
+    <h1 class="title" style="font-size:1.22rem; margin-bottom:4px;">Backtest Simulator หวยรัฐบาลไทย สูตร 20 ตัว (ฐาน 5 ปี 121 งวด)</h1>
     <div class="subtitle" style="margin-bottom:14px;">ทดสอบย้อนหลังสลากกินแบ่งรัฐบาล (2021-12-01 ถึง 2026-12-01) • ปรับชั้นตัดและเทียบสูตร M1–M4 ได้ทันที</div>
 
     <div class="grid-2">
@@ -760,7 +760,7 @@
           <span>⚙️ ตั้งค่าเงื่อนไขสูตรหวยไทย (ซิงก์ตรงกับหน้าแทงจริง)</span>
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <span class="badge-save" id="btOptsSaveBadge">💾 จำค่าอัตโนมัติ</span>
-            <span class="tag tag-blue">ทุน 20 บ./ตัว (1,600 บ./งวด)</span>
+            <span class="tag tag-blue">ทุน 20 บ./ตัว (800 บ./งวด)</span>
           </div>
         </div>
         <div class="form-row">
@@ -878,7 +878,7 @@
               <th>ผลออก (ร.1 / ล่าง)</th>
               <th>หน้า3 / ท้าย3 (งวดก่อน)</th>
               <th>เลขอาจารย์</th>
-              <th>เลขที่เหลือแทง (40 ตัว)</th>
+              <th>เลขที่เหลือแทง (20 ตัว)</th>
               <th>ผลลัพธ์</th>
               <th>กำไร (เรต 100)</th>
               <th>จัดการ</th>
@@ -907,14 +907,16 @@
 <script>
 const DB_STORAGE_KEY = 'thailotto_bt_v1_store';
 const CALC_STORAGE_KEY = 'thailotto_calc_v1_store';
-const OPTS_STORAGE_KEY = 'thailotto_opts_v1_store';
+const OPTS_STORAGE_KEY = 'thailotto_opts_v2_20_store';
 const THAI_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 
 // ความถี่จริง 00-99 จากสลากกินแบ่งรัฐบาล 5 ปี (121 งวด = 242 ตำแหน่งบน+ล่าง)
 const THAI_5Y_FREQ = [2,1,3,5,2,4,10,4,3,6,1,2,4,0,5,2,3,3,1,3,1,3,1,1,2,0,2,1,1,1,3,2,3,0,0,1,3,2,1,0,1,1,3,3,3,1,5,2,3,0,3,3,5,3,2,1,1,2,4,2,1,4,4,6,3,3,2,3,1,2,3,2,3,2,0,2,0,4,3,5,1,2,2,4,1,3,0,4,1,3,3,3,4,2,3,4,3,2,2,2];
 
-const TARGET_QUAD_40 = { ll: 9, hl: 11, lh: 10, hh: 10 };
-const MIX_TARGET = 21;
+const TARGET_BET_COUNT = 20;
+const COST_PER_DRAW = TARGET_BET_COUNT * 2 * 20; // 20 ตัว × บน/ล่าง × 20 บ. = 800 บ./งวด
+const TARGET_QUAD = { ll: 4, hl: 6, lh: 5, hh: 5 };
+const MIX_TARGET = 11;
 const KEEP_HOT_DOUBLES = ['77', '44'];
 const LAYER5A_EDGE_NUMS = ['01', '10', '02', '20', '79', '97', '89', '98'];
 const LAYER5B_COLD_NUMS = ['13', '25', '34', '39', '49', '74', '76', '86'];
@@ -1903,8 +1905,8 @@ function computeCutResult(params) {
 
   // ด่านเติม 1: สุดขั้ว 2 มิติ
   let extremeClaimed = [];
-  if (params.chkExtreme2D && remaining.length > 40) {
-    const needExt = Math.min(remaining.length - 40, 5);
+  if (params.chkExtreme2D && remaining.length > TARGET_BET_COUNT) {
+    const needExt = Math.min(remaining.length - TARGET_BET_COUNT, 5);
     const availExt = EXTREME_2D_NUMS.filter(n => !cutSet.has(n)).sort((a, b) => {
       const fa = THAI_5Y_FREQ[parseInt(a, 10)] || 0;
       const fb = THAI_5Y_FREQ[parseInt(b, 10)] || 0;
@@ -1928,12 +1930,12 @@ function computeCutResult(params) {
   // ด่านเติม 2: เกลี่ย 4 กลุ่ม
   let balanceClaimed = [];
   let stepSeed = 101;
-  while (remaining.length > 40) {
+  while (remaining.length > TARGET_BET_COUNT) {
     const byQuad = { hh: [], ll: [], hl: [], lh: [] };
     remaining.forEach(n => byQuad[numQuadrant(n)].push(n));
     const largestQuad = Object.keys(byQuad).sort((a, b) => {
-      const surplusA = byQuad[a].length - TARGET_QUAD_40[a];
-      const surplusB = byQuad[b].length - TARGET_QUAD_40[b];
+      const surplusA = byQuad[a].length - TARGET_QUAD[a];
+      const surplusB = byQuad[b].length - TARGET_QUAD[b];
       if (surplusB !== surplusA) return surplusB - surplusA;
       return byQuad[b].length - byQuad[a].length;
     })[0];
@@ -1947,11 +1949,11 @@ function computeCutResult(params) {
   }
   balanceClaimed.sort();
   tierCards.push({
-    title: `⚖️ ด่านเติมที่ 2: เกลี่ย 4 กลุ่มตามน้ำหนัก 5 ปี (ต่ำ-ต่ำ:${TARGET_QUAD_40.ll} | สูง-ต่ำ:${TARGET_QUAD_40.hl} | ต่ำ-สูง:${TARGET_QUAD_40.lh} | สูง-สูง:${TARGET_QUAD_40.hh})`,
+    title: `⚖️ ด่านเติมที่ 2: เกลี่ย 4 กลุ่มตามน้ำหนัก 5 ปี (ต่ำ-ต่ำ:${TARGET_QUAD.ll} | สูง-ต่ำ:${TARGET_QUAD.hl} | ต่ำ-สูง:${TARGET_QUAD.lh} | สูง-สูง:${TARGET_QUAD.hh})`,
     nums: balanceClaimed, style: 'balance', showFreq: true
   });
 
-  return { bet40: remaining.sort(), tierCards, teacherBase: tBase, adjMinusExp: Array.from(new Set(adjMinusExp)), adjPlusExp: Array.from(new Set(adjPlusExp)), p1Top2 };
+  return { bet20: remaining.sort(), tierCards, teacherBase: tBase, adjMinusExp: Array.from(new Set(adjMinusExp)), adjPlusExp: Array.from(new Set(adjPlusExp)), p1Top2 };
 }
 
 function renderBettingBoard(activeSet, tickedSet, winSet) {
@@ -2002,7 +2004,7 @@ function renderBettingBoard(activeSet, tickedSet, winSet) {
 
 function calculate() {
   const res = computeCutResult(state);
-  currentBetNumbers = res.bet40;
+  currentBetNumbers = res.bet20;
   document.getElementById('teacherCount').textContent = `${res.teacherBase.length} ตัว`;
 
   const mMinus = state.modes.adjMinus1 || 'off';
@@ -2042,8 +2044,8 @@ function calculate() {
   });
   document.getElementById('mixMeter').innerHTML = `
     <div class="mix-pill highlight">เลขผสม (เป้า ${MIX_TARGET})<br><strong>${cntMix} ตัว</strong></div>
-    <div class="mix-pill">ต่ำ-ต่ำ (เป้า ${TARGET_QUAD_40.ll})<br><strong>${cntLL} ตัว</strong></div>
-    <div class="mix-pill">สูง-สูง (เป้า ${TARGET_QUAD_40.hh})<br><strong>${cntHH} ตัว</strong></div>`;
+    <div class="mix-pill">ต่ำ-ต่ำ (เป้า ${TARGET_QUAD.ll})<br><strong>${cntLL} ตัว</strong></div>
+    <div class="mix-pill">สูง-สูง (เป้า ${TARGET_QUAD.hh})<br><strong>${cntHH} ตัว</strong></div>`;
 
   const counts = Array(10).fill(0);
   currentBetNumbers.forEach(n => counts[parseInt(n[0], 10)]++);
@@ -2330,7 +2332,7 @@ function runBacktest(shouldSaveOpts = true) {
       teacherText: cur.teacherRaw || ''
     });
 
-    const betSet = new Set(res.bet40);
+    const betSet = new Set(res.bet20);
     const t2 = hasResult ? cur.first.slice(-2) : '--';
     const b2 = hasResult ? cur.bottom2 : '--';
     const hitT = hasResult ? betSet.has(t2) : false;
@@ -2345,9 +2347,9 @@ function runBacktest(shouldSaveOpts = true) {
       hasResult,
       prevSub: `${(p1.front3 || []).join(',')} | ${(p1.back3 || []).join(',')}`,
       teacherNums: res.teacherBase,
-      bet40: res.bet40,
+      bet20: res.bet20,
       hitT, hitB, hits,
-      profit100: hasResult ? (hits * 2000 - 1600) : 0
+      profit100: hasResult ? (hits * 2000 - COST_PER_DRAW) : 0
     });
   }
 
@@ -2374,7 +2376,7 @@ function runBacktest(shouldSaveOpts = true) {
     <div class="kpi"><div class="kpi-label">ถูก 2 เด้ง</div><div class="kpi-val pos">${hit2Cnt} งวด</div><div class="kpi-sub">${total > 0 ? ((hit2Cnt/total)*100).toFixed(1) : 0}%</div></div>
     <div class="kpi"><div class="kpi-label">ถูก 1 เด้ง</div><div class="kpi-val">${hit1Cnt} งวด</div><div class="kpi-sub">${total > 0 ? ((hit1Cnt/total)*100).toFixed(1) : 0}%</div></div>
     <div class="kpi"><div class="kpi-label">หลุด 2 ฝั่ง (0 เด้ง)</div><div class="kpi-val neg">${missCnt} งวด</div><div class="kpi-sub">${total > 0 ? ((missCnt/total)*100).toFixed(1) : 0}%</div></div>
-    <div class="kpi"><div class="kpi-label">กำไรสุทธิ (เรต 100)</div><div class="kpi-val ${sumP100 >= 0 ? 'pos' : 'neg'}">${sumP100 >= 0 ? '+' : ''}${sumP100.toLocaleString()} บ.</div><div class="kpi-sub">ทุน ${(total * 1600).toLocaleString()} บ. | เฉลี่ย ${(total > 0 ? Math.round(sumP100/total) : 0).toLocaleString()}/งวด</div></div>
+    <div class="kpi"><div class="kpi-label">กำไรสุทธิ (เรต 100)</div><div class="kpi-val ${sumP100 >= 0 ? 'pos' : 'neg'}">${sumP100 >= 0 ? '+' : ''}${sumP100.toLocaleString()} บ.</div><div class="kpi-sub">ทุน ${(total * COST_PER_DRAW).toLocaleString()} บ. | เฉลี่ย ${(total > 0 ? Math.round(sumP100/total) : 0).toLocaleString()}/งวด</div></div>
   `;
 
   const limitVal = document.getElementById('tableLimit').value;
@@ -2390,7 +2392,7 @@ function runBacktest(shouldSaveOpts = true) {
         <td><strong>${r.first}</strong> / <strong>${r.b2}</strong></td>
         <td style="font-family:monospace; font-size:0.72rem; color:#94a3b8;">${r.prevSub}</td>
         <td style="color:#93c5fd;">${r.teacherNums.length > 0 ? r.teacherNums.join(' ') : '—'}</td>
-        <td style="font-family:monospace; font-size:0.74rem; color:#cbd5e1;">${r.bet40.join(' ')}</td>
+        <td style="font-family:monospace; font-size:0.74rem; color:#cbd5e1;">${r.bet20.join(' ')}</td>
         <td><span class="pill ${pillCls}">${pillTxt}</span></td>
         <td style="color:${!r.hasResult ? '#94a3b8' : (r.profit100 >= 0 ? '#34d399' : '#f87171')}; font-weight:700;">
           ${!r.hasResult ? '—' : `${r.profit100 >= 0 ? '+' : ''}${r.profit100.toLocaleString()} บ.`}
